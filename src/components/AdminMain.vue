@@ -139,8 +139,4 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
-.q-toolbar-title {
-  flex-grow: 1; /* 툴바 제목의 공간 확장 */
-}
-</style>
+<style scoped></style>
