@@ -1,5 +1,5 @@
 git remote add origin https://github.com/ihlsoonc/kpcnrm.git
-git init;git add .;git commit -m '1224' ;git push origin master
+git init;git add .;git commit -m 'v0' ;git push origin master
 
 Quasar project설치 :
 
