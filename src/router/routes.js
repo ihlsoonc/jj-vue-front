@@ -13,7 +13,7 @@ const routes = [
         name: 'home',
         path: '/',
         component: () => import('components/AdminHome.vue'),
-      },
+      }, // 홈 이미지지
       {
         name: 'login',
         path: 'login',
@@ -45,7 +45,7 @@ const routes = [
         path: 'registermatch',
         component: () => import('components/RegisterMatch.vue'),
         props: (route) => ({
-          key: route.fullPath, // fullPath를 key로 사용 (경기정보 수정화면에서 경기 등록버튼을 눌렀을때 Mount를 수행하기 위함 -화면 reset등 필요한 작업 수행행)
+          key: route.fullPath, // fullPath를 key로 사용 (경기정보 수정화면에서 경기 등록버튼을 눌렀을때 Mount를 수행하기 위함 -화면 reset등 필요한 작업 수행)
         }),
       }, // 경기 등록
       {
@@ -57,7 +57,7 @@ const routes = [
         name: 'manageVenueAgGrid',
         path: 'managevenueaggrid',
         component: () => import('components/ManageVenueAgGrid.vue'),
-      }, // 경기장 관리(AgGrid이용용)
+      }, // 경기장 관리(AgGrid이용)
     ],
   },
 
