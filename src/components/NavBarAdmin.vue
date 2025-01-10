@@ -67,7 +67,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['link-action'])
-const leftDrawerOpen = ref(true)
+const leftDrawerOpen = ref(true) // 사이드 메뉴 열림 및 닫힘 flag
 
 //사이드 메뉴 구조 및 id(이후 routing에 이용하는) 정의
 const menuTree = ref([

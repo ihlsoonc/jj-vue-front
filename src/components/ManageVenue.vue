@@ -144,8 +144,12 @@ import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
 
 const router = useRouter()
+
+//세션 관련 변수
 const sessionContext = getSessionContext()
 // const localSessionData = fetchSessionData(sessionContext, ['telno'])
+
+// 입력 및 상태 관련 변수
 const message = ref('')
 let newFileSelected = false //새로운 upload화일 선택 여부
 

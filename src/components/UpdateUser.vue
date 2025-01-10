@@ -91,10 +91,11 @@ import { validateEmail } from '../utils/validateEmail'
 import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
 
-// 상수 및 세션 관련 변수 선언
+// 세션 관련 변수 선언
 let sessionContext = getSessionContext()
 const localSessionData = fetchSessionData(sessionContext, ['telno'])
-// 입력 및 상태 관련 ref 선언
+
+// 입력 및 상태 관련 변수
 const router = useRouter()
 const searchQuery = ref('') // 검색어 (사용자 ID 또는 전화번호)
 const password = ref('') // 비밀번호
@@ -104,7 +105,7 @@ const userData = ref(null) // 조회된 사용자 정보
 const passwordMsg = ref('') // 비밀번호 관련 메시지
 const message = ref('') // 상태 메시지
 
-// 사용자 정보 조회 함수
+// 사용자 정보 조회
 const handleSearch = async () => {
   try {
     const response = await axiosInstance.post(APIs.GET_USER_WITH_PASSWORD, {
@@ -124,7 +125,7 @@ const handleSearch = async () => {
   }
 }
 
-// 사용자 정보 수정 함수
+// 사용자 정보 수정
 const handleUpdate = async () => {
   const emailValidateionResult = await validateInput(userData)
   if (!emailValidateionResult) {
@@ -148,10 +149,9 @@ const handleUpdate = async () => {
 // 이메일 유효 확인 및 수정 처리
 const handleEmailChange = async () => {
   isValidEmail.value = false
-  // 이메일 검증
 }
 
-// 입력값 검증 함수
+// 입력값 검증
 const validateInput = async (userData) => {
   const { username, email, postcode } = userData.value
 
@@ -182,8 +182,7 @@ const validateInput = async (userData) => {
   return true
 }
 
-// 에러 처리 함수
-
+// Axios 에러 처리
 const handleError = (error) => {
   //refresh expired인 경우 401발생
   if (error.response?.status === 403 || error.response?.status === 401) {
@@ -208,13 +207,13 @@ const handleError = (error) => {
   }
 }
 
-// 초기화 함수
+// flag초기화 함수
 const handleReset = () => {
   updateMode.value = false
   message.value = ''
 }
 
-// onMounted에서 테이블 이름 설정
+// mount시 세션데이터를 가져와 화면 입력 초기값으로
 onMounted(async () => {
   if (localSessionData.telno) {
     searchQuery.value = localSessionData.telno

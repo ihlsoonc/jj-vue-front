@@ -45,7 +45,7 @@
             type="password"
             v-model="userData.password"
             class="input"
-            placeholder="비밀번호를 입력하세요.(영문과 숫자로 구성된 6자리 이상)"
+            placeholder="영문 숫자 6자리 이상입력"
             autocomplete="new-password"
           />
         </label>
@@ -55,7 +55,7 @@
             type="password"
             v-model="userData.password2"
             class="input"
-            placeholder="비밀번호를 다시 입력하세요.(영문과 숫자로 구성된 6자리 이상)"
+            placeholder="비밀번호를 다시 입력하세요.(영문 숫자 6자리 이상)"
             autocomplete="new-password"
           />
         </label>
@@ -139,6 +139,7 @@ import { APIs } from '../utils/APIs'
 import { messageCommon } from '../utils/messageCommon'
 // let sessionContext = getSessionContext()
 let role = 'admin'
+
 // 사용자 데이터 초기화
 const userData = ref({
   userid: '',
@@ -179,15 +180,18 @@ const handleValidateTelno = async () => {
   }
 }
 
+//전화번호를 변경한 경우
 const resetTelnoStatus = () => {
   message.value = '전화번호가 변경되었습니다. 인증번호 발송을 눌러주세요.'
   isValidTelno.value = false
 }
 
+//인증번호가 입력된 경우
 const checkAuthNumber = () => {
   if (userData.value.authNumber.length === 6) compareAuthNumber()
 }
 
+//입력된 인증번호를 서버에 요청하여 비교
 const compareAuthNumber = async () => {
   try {
     const response = await axiosInstance.post(APIs.VERIFY_CODE, {
@@ -205,6 +209,7 @@ const compareAuthNumber = async () => {
   }
 }
 
+//작업 취소
 const cancelSubmit = async () => {
   isValidTelno.value = false
   message.value = ''
@@ -250,6 +255,7 @@ const handleSubmit = async () => {
   }
 }
 
+// 입력값 검증
 const validateInput = () => {
   const { password, password2, username } = userData.value
   if (!password) {
@@ -268,6 +274,7 @@ const validateInput = () => {
   return true
 }
 
+// 입력 필드 리셋
 function resetUserData() {
   const telno = userData.value.telno // 기존 전화번호 값 저장
   userData.value = {
@@ -283,7 +290,7 @@ function resetUserData() {
   }
 }
 
-// 에러 처리 함수
+// axios 에러 처리 함수
 const handleError = (error) => {
   message.value = error.response
     ? error.response.data.message

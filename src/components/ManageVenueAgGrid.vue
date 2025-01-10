@@ -118,8 +118,12 @@ import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
 
 const router = useRouter()
-const gridApi = ref(null)
+
+//세션 관련 변수
 const sessionContext = getSessionContext()
+
+// 입력 및 상태 관련 변수
+const gridApi = ref(null)
 const message = ref('')
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"

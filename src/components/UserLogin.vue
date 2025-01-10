@@ -65,12 +65,16 @@ import { navigate } from '../utils/navigate'
 
 const router = useRouter()
 const emit = defineEmits(['update-status'])
+
+// 세션 관련 변수 선언
+let sessionContext = ''
+let localSessionData = ''
+
+// 입력 및 상태 관련 변수
 const requiredRole = 'admin' //현재 role이 admin인 경우에만 로그인 후 각종 메뉴 사용하도록...
 const userData = ref({ query: '', password: '' })
 const isRootUser = ref(false)
 const message = ref('')
-let sessionContext = ''
-let localSessionData = ''
 
 // 버튼 액션 핸들러
 const handleNavigate = (action, tab) => {

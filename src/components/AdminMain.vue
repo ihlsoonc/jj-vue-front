@@ -35,20 +35,20 @@ import {
 } from '../utils/sessionFunctions' // 세션 설정 유틸리티 함수
 import { messageCommon } from '../utils/messageCommon'
 
-// Quasar와 Vue Router 사용
+// Vue Router 사용
 const router = useRouter()
 
-// sessionContext : navigation path & localStorate prefix
+// sessionContext : navigation path & localStorate prefix 등에 사용함.
 const sessionContext = 'kpcnrm'
+
+// 로컬 세션 데이터 (Access Token, 사용자 이름, 전화번호, role, 세션에서 선택한 경기장, 경기번호를 저장)
+let localSessionData = ''
 
 // 상태 관리 - 메뉴 버튼 활성화 관리 용
 const message = ref('')
 const isLoggedIn = ref(false) // 로그인 상태 여부
 const hasSelectedMatch = ref(false) // 경기 선택 여부
 const username = ref('')
-
-// 로컬 세션 데이터 (Access Token, 사용자 이름, 전화번호, role, 세션에서 선택한 경기장, 경기번호를 저장)
-let localSessionData = ''
 
 // router-view에서 상태가 변경되었을때 업데이트 함수 (e.g. 로그인 실행, 경기 선택 등)
 const handleUpdateStatus = (status) => {
@@ -105,6 +105,7 @@ const handleLogout = async () => {
   handleNavigate('home')
 }
 
+//logout클릭시에는 logout수행하고(세션 데이터 삭제 등) 나머지는 이동
 const handleNavigate = async (action) => {
   if (action === 'logout') {
     await handleLogout()
@@ -113,6 +114,7 @@ const handleNavigate = async (action) => {
   }
 }
 
+//axios error처리
 const handleError = (error) => {
   if (error.response) {
     message.value = error.response.data.message
@@ -123,13 +125,14 @@ const handleError = (error) => {
   }
 }
 
+//이후 사용할 sessionContext를 저장한다.
 onBeforeMount(() => {
   saveSessionContext(sessionContext)
 })
 
+//sessionContext에 해당되는 세션데이터가 있는 경우 메뉴를 로그인 상태로 활성화, 세션 데이터가 없으면 홈화면 그대로.
 onMounted(() => {
   localSessionData = fetchSessionData(sessionContext, ['authToken', 'telno', 'username', 'venueCd'])
-
   if (localSessionData.authToken) {
     setLoggedIn()
   } else {

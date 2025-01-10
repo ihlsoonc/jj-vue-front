@@ -41,14 +41,6 @@ const routes = [
       }, // 경기장 선택
 
       {
-        name: 'registerMatch',
-        path: 'registermatch',
-        component: () => import('components/RegisterMatch.vue'),
-        props: (route) => ({
-          key: route.fullPath, // fullPath를 key로 사용 (경기정보 수정화면에서 경기 등록버튼을 눌렀을때 Mount를 수행하기 위함 -화면 reset등 필요한 작업 수행)
-        }),
-      }, // 경기 등록
-      {
         name: 'manageVenue',
         path: 'managevenue',
         component: () => import('components/ManageVenue.vue'),

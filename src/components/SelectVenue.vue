@@ -43,9 +43,12 @@ import { Dialog } from 'quasar'
 import { APIs } from '../utils/APIs'
 import { messageCommon } from '../utils/messageCommon'
 
-// 상태 및 라우터 정의
 const router = useRouter()
+
+// 세션 관련 변수
 const sessionContext = getSessionContext()
+
+// 입력 및 상태 관련 변수
 const venueArray = ref([])
 const selectedVenueCd = ref('')
 const message = ref('')

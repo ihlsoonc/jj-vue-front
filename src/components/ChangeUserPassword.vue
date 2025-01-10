@@ -71,9 +71,12 @@ import { getSessionContext, fetchSessionData } from '../utils/sessionFunctions'
 import { navigate } from '../utils/navigate'
 const router = useRouter()
 const route = useRoute()
+
+//세션 관련 변수
 const sessionContext = getSessionContext()
 const localSessionData = fetchSessionData(sessionContext, ['telno'])
 
+// 입력 및 상태 관련 변수
 const activeTab = ref('')
 const id = ref('')
 const currentPassword = ref('')
@@ -92,9 +95,7 @@ const handleTelnoCheck = async () => {
     alert('전화번호를 입력해 주세요.')
     return false
   }
-
   const telnoPattern = /^\d{11}$/
-
   if (!telnoPattern.test(userData.value.telno)) {
     alert('전화번호는 11자리 숫자여야 합니다.')
     return false
@@ -128,13 +129,12 @@ const checkAuthNumber = async () => {
   }
 }
 
-// 비밀번호 변경 유효성 확인
+// 사용자와 비밀번호 검증
 const handleValidateUser = async () => {
   if (!id.value || !currentPassword.value) {
     message.value = '전화번호와 현재 비밀번호를 입력해 주세요.'
     return
   }
-
   try {
     const response = await axiosInstance.post(APIs.GET_USER_WITH_PASSWORD, {
       query: id.value,
@@ -215,6 +215,7 @@ const handleError = (error) => {
   }
 }
 
+//tab 1,2에 따라 필요한 초기화 및 메시지
 watch(activeTab, (newTab) => {
   if (newTab === 'resetPassword') {
     userData.value.telno = localSessionData.telno
