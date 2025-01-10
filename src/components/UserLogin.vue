@@ -65,6 +65,7 @@ import { navigate } from '../utils/navigate'
 
 const router = useRouter()
 const emit = defineEmits(['update-status'])
+const requiredRole = 'admin' //현재 role이 admin인 경우에만 로그인 후 각종 메뉴 사용하도록...
 const userData = ref({ query: '', password: '' })
 const isRootUser = ref(false)
 const message = ref('')
@@ -76,7 +77,7 @@ const handleNavigate = (action, tab) => {
   navigate(router, sessionContext, action, { tab })
 }
 
-// 로그인 요청
+// 로그인 요청, 현재 요구되는 role(requiredRole)과 사용자 DB의 role과 비교하여 권한 체크, 권한이 있는 경우 header에서 토큰 추출하여 local에 저장
 const handleSubmit = async () => {
   if (!validateInput()) {
     return
@@ -96,13 +97,13 @@ const handleSubmit = async () => {
       },
     )
 
-    const requiredRole = 'admin'
     const roleInDB = response.data.role
     console.log(
       `필요한 권한은(requiredRole) : ` +
         requiredRole +
         '입니다. 현재 사용자의 권한은(Role in DB) :' +
-        roleInDB,
+        roleInDB +
+        '입니다.',
     )
     if (requiredRole === roleInDB) {
       // 응답에서 토큰 추출, 추출시에는 소문자로 추출함
@@ -137,7 +138,6 @@ const handleSubmit = async () => {
 }
 
 // 입력 값 유효성 검사
-
 const validateInput = () => {
   if (!userData.value.query) {
     alert('전화번호를 입력해 주세요.')
@@ -174,6 +174,7 @@ const setLoggedIn = () => {
   })
 }
 
+// 오류 메시지 출력
 const handleError = (error) => {
   message.value = error.response
     ? error.response.data.message
@@ -187,6 +188,7 @@ const revalidateUser = () => {
   // 세션 데이터와 비교가 필요하면 여기에서 처리
 }
 
+//세션 데이터를 읽고 로그인 상태를 판단.
 onMounted(async () => {
   sessionContext = getSessionContext()
   localSessionData = fetchSessionData(sessionContext, ['authToken', 'telno', 'username', 'venueCd'])
@@ -205,7 +207,7 @@ onMounted(async () => {
     resetLoginStatus()
   }
   isRootUser.value = false //모든 사용자 그룹이 회원가입 가능하도록
-  // isRootUser.value = sessionContext === "admin"; // admin은 회원가입 메뉴 diable
+  // isRootUser.value = sessionContext === "admin"; // admin은 회원가입 메뉴 diable하고자 할 때
 })
 </script>
 
