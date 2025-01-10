@@ -103,29 +103,33 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import axiosInstance from '../utils/axiosInterceptor'
+import { Dialog } from 'quasar'
 import { AgGridVue } from 'ag-grid-vue3'
 import 'ag-grid-community/styles/ag-grid.css' // ag-grid 기본 스타일
 import 'ag-grid-community/styles/ag-theme-alpine.css' // ag-grid 테마
 // import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
-import axiosInstance from '../utils/axiosInterceptor'
 import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 import batangFont from '../assets/fonts/Batang-01.ttf'
 import { APIs } from '../utils/APIs'
-import { Dialog } from 'quasar'
 import { getSessionContext } from '../utils/sessionFunctions'
 import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
+
 const router = useRouter()
 const gridApi = ref(null)
 const sessionContext = getSessionContext()
-const venueArray = ref([])
 const message = ref('')
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"
 const paginationPageSize = 10
 let newFileSelected = false //새로운 upload화일 선택 여부
 
+//경기장 데이터 배열
+const venueArray = ref([])
+
+//선택된 데이터
 const venueData = ref({
   venueCd: '',
   venueName: '',
@@ -177,7 +181,13 @@ const gridOptions = {
   rowHeight: 40,
 }
 
-// modules: [ClientSideRowModelModule], // 모듈 추가
+// Ag-Grid 초기화
+const onGridReady = (params) => {
+  gridApi.value = params.api
+  params.api.sizeColumnsToFit()
+}
+
+//Dialog 타이틀
 const dialogTitle = computed(() => {
   switch (dialogMode.value) {
     case 'insert':
@@ -191,10 +201,134 @@ const dialogTitle = computed(() => {
   }
 })
 
-// Ag-Grid 초기화
-const onGridReady = (params) => {
-  gridApi.value = params.api
-  params.api.sizeColumnsToFit()
+// 다이얼로그 열기
+const openDialog = (mode, row = null) => {
+  dialogMode.value = mode
+  dialogVisible.value = true
+
+  if (mode === 'update' || mode === 'delete') {
+    setNewVenueData(row)
+  } else {
+    resetForm()
+  }
+}
+
+// 다이얼로그 닫기
+const closeDialog = () => {
+  dialogVisible.value = false
+}
+
+// 행 클릭 이벤트 - 현재 action은 없고 console에 logging만
+const onRowClick = (event) => {
+  console.log('Row clicked:', event.data)
+}
+
+// 버튼 클릭 이벤트 처리(첨부보기, 수정, 삭제)
+const onCellClicked = (params) => {
+  const target = params.event.target // 클릭한 요소
+
+  if (target.classList.contains('btn-edit')) {
+    openDialog('update', params.data) // 수정 모드
+  } else if (target.classList.contains('btn-delete')) {
+    openDialog('delete', params.data) // 삭제 모드
+  } else if (target.classList.contains('btn-download')) {
+    downloadFile(params.data) // 다운로드
+  }
+}
+
+// 다이얼로그 확인 버튼 처리
+const handleDialogSubmit = async () => {
+  const requestData = { ...venueData.value }
+
+  //입력,수정인 경우에는 입력값 validate
+  if (dialogMode.value !== 'delete' && !validateInput()) return
+
+  try {
+    let response
+    if (dialogMode.value === 'insert') {
+      response = await axiosInstance.post(APIs.ADD_VENUE, venueData.value, {})
+    } else if (dialogMode.value === 'update') {
+      response = await axiosInstance.post(APIs.UPDATE_VENUE, venueData.value, {})
+    } else if (dialogMode.value === 'delete') {
+      // 데이터 삭제 로직
+      response = await axiosInstance.post(APIs.DELETE_VENUE, requestData, {})
+    }
+
+    if (response.status === 200) {
+      message.value = response.data.message
+      fetchVenues()
+
+      // 새로운 이미지 화일이 선택된 경우 upload
+      if ((dialogMode.value === 'insert' || dialogMode.value === 'update') && newFileSelected) {
+        uploadFile()
+        Dialog.create({
+          title: '알림',
+          message: `첨부화일이 업로드되었습니다.`,
+          ok: {
+            label: '확인',
+            color: 'primary',
+          },
+          persistent: true,
+        })
+      }
+      newFileSelected = false
+      closeDialog()
+    }
+  } catch (error) {
+    closeDialog()
+    handleError(error)
+  }
+}
+
+//화일 다운로드
+const downloadFile = async (venue) => {
+  const fileName = venue.venue_img_file
+  if (!fileName) {
+    message.value = '첨부화일이 없습니다.'
+    return
+  }
+  try {
+    const response = await axiosInstance.get(APIs.DOWNLOAD_VENUE_IMAGE, {
+      params: { fileName },
+      responseType: 'blob', // 파일 데이터(이진 데이터) 응답
+    })
+    const url = window.URL.createObjectURL(new Blob([response.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', fileName)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+const uploadFile = async () => {
+  const formData = new FormData()
+
+  // FormData에 파일 추가 (세 번째 인수로 파일명을 지정)
+  formData.append('file', venueData.value.file, venueData.value.venueImageFileName)
+
+  try {
+    // 서버로 파일 업로드
+    await axiosInstance.post(APIs.UPLOAD_MATCHINFO, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data', // 파일 업로드에 적합한 헤더 설정
+      },
+    })
+  } catch (error) {
+    handleError(error)
+  }
+}
+
+// csv로 저장하는 함수
+const handleSaveToExcel = () => {
+  gridApi.value.exportDataAsCsv({
+    fileName: 'data.csv', // 저장할 파일 이름
+    columnSeparator: ',', // CSV 구분자
+  })
 }
 
 // PDF로 저장하는 함수
@@ -258,14 +392,7 @@ const handleSaveToPdf = async () => {
   }
 }
 
-const handleSaveToExcel = () => {
-  gridApi.value.exportDataAsCsv({
-    fileName: 'data.csv', // 저장할 파일 이름
-    columnSeparator: ',', // CSV 구분자
-  })
-}
-
-// 데이터 가져오기
+// 경기장 데이터 전체 가져오기
 const fetchVenues = async () => {
   try {
     const response = await axiosInstance.get(APIs.GET_ALL_VENUES)
@@ -277,128 +404,7 @@ const fetchVenues = async () => {
   }
 }
 
-// 행 클릭 이벤트
-const onRowClick = (event) => {
-  console.log('Row clicked:', event.data)
-}
-
-// 버튼 클릭 이벤트 처리
-const onCellClicked = (params) => {
-  const target = params.event.target // 클릭한 요소
-  // const venueCd = target.getAttribute('data-id')
-
-  if (target.classList.contains('btn-edit')) {
-    openDialog('update', params.data) // 수정 모드
-  } else if (target.classList.contains('btn-delete')) {
-    openDialog('delete', params.data) // 삭제 모드
-  } else if (target.classList.contains('btn-download')) {
-    downloadFile(params.data) // 다운로드
-  }
-}
-
-// 다이얼로그 열기
-const openDialog = (mode, row = null) => {
-  dialogMode.value = mode
-  dialogVisible.value = true
-
-  if (mode === 'update' || mode === 'delete') {
-    setNewVenueData(row)
-  } else {
-    resetForm()
-  }
-}
-
-// 다이얼로그 닫기
-const closeDialog = () => {
-  dialogVisible.value = false
-}
-
-//화일 다운로드
-const downloadFile = async (venue) => {
-  const fileName = venue.venue_img_file
-  if (!fileName) {
-    message.value = '첨부화일이 없습니다.'
-    return
-  }
-  try {
-    const response = await axiosInstance.get(APIs.DOWNLOAD_VENUE_IMAGE, {
-      params: { fileName },
-      responseType: 'blob', // 파일 데이터(이진 데이터) 응답
-    })
-    const url = window.URL.createObjectURL(new Blob([response.data]))
-    const link = document.createElement('a')
-    link.href = url
-    link.setAttribute('download', fileName)
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.URL.revokeObjectURL(url)
-  } catch (error) {
-    handleError(error)
-  }
-}
-
-const uploadFile = async () => {
-  const formData = new FormData()
-
-  // FormData에 파일 추가 (세 번째 인수로 파일명을 지정)
-  formData.append('file', venueData.value.file, venueData.value.venueImageFileName)
-
-  try {
-    // 서버로 파일 업로드
-    await axiosInstance.post(APIs.UPLOAD_MATCHINFO, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data', // 파일 업로드에 적합한 헤더 설정
-      },
-    })
-  } catch (error) {
-    handleError(error)
-  }
-}
-// 다이얼로그 확인 버튼 처리
-const handleDialogSubmit = async () => {
-  const requestData = { ...venueData.value }
-
-  //입력,수정인 경우에는 입력값 validate
-  if (dialogMode.value !== 'delete' && !validateInput()) return
-
-  try {
-    let response
-    if (dialogMode.value === 'insert') {
-      response = await axiosInstance.post(APIs.ADD_VENUE, venueData.value, {})
-    } else if (dialogMode.value === 'update') {
-      response = await axiosInstance.post(APIs.UPDATE_VENUE, venueData.value, {})
-    } else if (dialogMode.value === 'delete') {
-      // 데이터 삭제 로직
-      response = await axiosInstance.post(APIs.DELETE_VENUE, requestData, {})
-    }
-
-    if (response.status === 200) {
-      message.value = response.data.message
-      fetchVenues()
-
-      // 새로운 이미지 화일이 선택된 경우 upload
-      if ((dialogMode.value === 'insert' || dialogMode.value === 'update') && newFileSelected) {
-        uploadFile()
-        Dialog.create({
-          title: '알림',
-          message: `첨부화일이 업로드되었습니다.`,
-          ok: {
-            label: '확인',
-            color: 'primary',
-          },
-          persistent: true,
-        })
-      }
-      newFileSelected = false
-      closeDialog()
-    }
-  } catch (error) {
-    closeDialog()
-    handleError(error)
-  }
-}
-
+//파일 선택후 파일명을 검증하고 newFileSelected flag set
 const onFileSelected = (event) => {
   const file = event.target.files ? event.target.files[0] : null
 

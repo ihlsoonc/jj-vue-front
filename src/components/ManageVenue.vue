@@ -146,6 +146,8 @@ import { navigate } from '../utils/navigate'
 const router = useRouter()
 const sessionContext = getSessionContext()
 // const localSessionData = fetchSessionData(sessionContext, ['telno'])
+const message = ref('')
+let newFileSelected = false //새로운 upload화일 선택 여부
 
 //경기장 데이터 배열
 const venueArray = ref([])
@@ -159,11 +161,6 @@ const venueData = ref({
   venueImage: '',
   venueImageFileName: '',
 })
-
-const message = ref('')
-
-//새로운 upload화일 선택 여부
-let newFileSelected = false
 
 //Table Columns 정의
 const columns = [
@@ -210,7 +207,7 @@ const columns = [
 
 const pagination = ref({ page: 1, rowsPerPage: 10 })
 
-//Dialog 정의
+//Dialog 타이틀
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"
 const dialogTitle = computed(() => {
@@ -288,23 +285,6 @@ const handleDialogSubmit = async () => {
   }
 }
 
-const onFileSelected = (event) => {
-  const file = event.target.files ? event.target.files[0] : null
-
-  if (file.name === venueData.value.venueImageFileName) {
-    alert('새로운 Upload화일은 기존 화일명과 달라야 합니다.')
-    // fileInput.value = ''
-    venueData.value.venueImageFileName = ''
-    newFileSelected = false
-    return
-  }
-  if (file) {
-    newFileSelected = true
-    venueData.value.file = file
-    venueData.value.venueImageFileName = file.name
-  }
-}
-
 //화일 다운로드
 const downloadFile = async (venue) => {
   const fileName = venue.venue_img_file
@@ -330,6 +310,7 @@ const downloadFile = async (venue) => {
   }
 }
 
+// 화일 upload
 const uploadFile = async () => {
   const formData = new FormData()
 
@@ -345,16 +326,6 @@ const uploadFile = async () => {
     })
   } catch (error) {
     handleError(error)
-  }
-}
-
-// 입력 폼 초기화
-const resetForm = () => {
-  venueData.value = {
-    venueCd: '',
-    venueName: '',
-    venuePlaceInfo: '',
-    venueGeneralInfo: '',
   }
 }
 
@@ -453,30 +424,22 @@ const fetchVenues = async () => {
   }
 }
 
-// Diaglog에 데이터 설정
-const setNewVenueData = (venue) => {
-  venueData.value = {
-    venueCd: venue.venue_cd,
-    venueName: venue.venue_name,
-    venuePlaceInfo: venue.venue_place_info,
-    venueGeneralInfo: venue.venue_general_info,
-    venueImageFileName: venue.venue_img_file,
-  }
-}
+//파일 선택후 파일명을 검증하고 newFileSelected flag set
+const onFileSelected = (event) => {
+  const file = event.target.files ? event.target.files[0] : null
 
-// 입력값 검증
-const validateInput = () => {
-  const { venueCd, venueName } = venueData.value
-  const codePattern = /^\d{3}$/ // 정규식: 세 자리 숫자
-  if (!venueCd || !codePattern.test(venueCd)) {
-    alert('경기장코드는 세 자리 숫자로 입력해 주세요.')
-    return false
+  if (file.name === venueData.value.venueImageFileName) {
+    alert('새로운 Upload화일은 기존 화일명과 달라야 합니다.')
+    // fileInput.value = ''
+    venueData.value.venueImageFileName = ''
+    newFileSelected = false
+    return
   }
-  if (!venueName) {
-    alert('경기장명을 입력해 주세요.')
-    return false
+  if (file) {
+    newFileSelected = true
+    venueData.value.file = file
+    venueData.value.venueImageFileName = file.name
   }
-  return true
 }
 
 // API 호출 후 error처리 로직
@@ -505,6 +468,43 @@ const handleError = (error) => {
   }
 }
 
+// Diaglog에 데이터 설정
+const setNewVenueData = (venue) => {
+  venueData.value = {
+    venueCd: venue.venue_cd,
+    venueName: venue.venue_name,
+    venuePlaceInfo: venue.venue_place_info,
+    venueGeneralInfo: venue.venue_general_info,
+    venueImageFileName: venue.venue_img_file,
+  }
+}
+
+// 입력값 검증
+const validateInput = () => {
+  const { venueCd, venueName } = venueData.value
+  const codePattern = /^\d{3}$/ // 정규식: 세 자리 숫자
+  if (!venueCd || !codePattern.test(venueCd)) {
+    alert('경기장코드는 세 자리 숫자로 입력해 주세요.')
+    return false
+  }
+  if (!venueName) {
+    alert('경기장명을 입력해 주세요.')
+    return false
+  }
+  return true
+}
+
+// 입력 폼 초기화
+const resetForm = () => {
+  venueData.value = {
+    venueCd: '',
+    venueName: '',
+    venuePlaceInfo: '',
+    venueGeneralInfo: '',
+  }
+}
+
+// 초기 데이터 로드
 onMounted(() => {
   fetchVenues()
 })
