@@ -190,7 +190,7 @@ const changePassword = async () => {
   }
 }
 
-// 에러 처리
+// Axios 에러 처리
 const handleError = (error) => {
   //refresh expired인 경우 401발생
   if (error.response?.status === 403 || error.response?.status === 401) {

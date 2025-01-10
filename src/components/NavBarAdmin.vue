@@ -68,6 +68,8 @@ const props = defineProps({
 
 const emit = defineEmits(['link-action'])
 const leftDrawerOpen = ref(true)
+
+//사이드 메뉴 구조 및 id(이후 routing에 이용하는) 정의
 const menuTree = ref([
   {
     id: 'selectionAndAthleteManagement',
@@ -197,6 +199,7 @@ const menuTree = ref([
   },
 ])
 
+// 로그인 등으로 menu 상태가 변한 경우 각 트리 상태 Update
 const updateMenuTree = () => {
   menuTree.value.forEach((node) => {
     if (node.children) {
@@ -212,6 +215,7 @@ const updateMenuTree = () => {
   })
 }
 
+// 메뉴 선택시 메뉴 id를 get
 const handleTreeClick = (selectedNode) => {
   if (Array.isArray(selectedNode) && selectedNode.length > 0) {
     const nodeId = selectedNode[0] // 다중 선택의 경우 첫번째 노드 ID 가져오기
@@ -224,6 +228,7 @@ const handleTreeClick = (selectedNode) => {
   }
 }
 
+// 선택 메뉴를 parent에 전달
 const handleClickAction = (action) => {
   emit('link-action', action)
 }

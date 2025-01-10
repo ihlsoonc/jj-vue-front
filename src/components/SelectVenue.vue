@@ -62,7 +62,8 @@ const fetchVenues = async () => {
 
 // 이미지 URL 생성 함수
 const getImageUrl = (fileName) => {
-  const url = new URL(`../assets/images/venues/${fileName}`, import.meta.url).href
+  const url = new URL(`../bidserver/src/main/resources/images/uploads/${fileName}`, import.meta.url)
+    .href
   return url
 }
 
@@ -76,6 +77,7 @@ const handleSelectVenue = (index) => {
   navigate(router, sessionContext, 'manageVenue')
 }
 
+//axios에러 처리 루틴
 const handleError = (error) => {
   //refresh expired인 경우 401발생
   if (error.response?.status === 403 || error.response?.status === 401) {
