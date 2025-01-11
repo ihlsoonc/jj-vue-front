@@ -114,7 +114,7 @@
           </div>
           <q-input
             v-model="venueData.venueImageFileName"
-            label="화일명"
+            label="화일명(수정 가능 합니다.)"
             :disable="dialogMode === 'delete'"
             class="q-mb-md"
           />
@@ -153,6 +153,7 @@ const message = ref('')
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"
 let newFileSelected = false //새로운 upload화일 선택 여부
+let oldFileName = '' //화일size초과 등 화일upload실패시 새로선택한 화일명 대신 기존 파일이름을 유지하는 용도.
 
 //경기장 데이터 배열
 const venueArray = ref([])
@@ -251,33 +252,28 @@ const onRowClick = (event) => {
 
 // 다이얼로그 확인 버튼 처리
 const handleDialogSubmit = async () => {
-  const requestData = { ...venueData.value }
-
   //입력,수정인 경우에는 입력값 validate
   if (dialogMode.value !== 'delete' && !validateInput()) return
+
+  // 새로운 이미지 화일이 선택된 경우 upload
+  if ((dialogMode.value === 'insert' || dialogMode.value === 'update') && newFileSelected) {
+    await uploadFile()
+    newFileSelected = false
+  }
 
   try {
     let response
     if (dialogMode.value === 'insert') {
-      response = await axiosInstance.post(APIs.ADD_VENUE, venueData.value, {})
+      response = await axiosInstance.post(APIs.ADD_VENUE, venueData.value)
     } else if (dialogMode.value === 'update') {
-      response = await axiosInstance.post(APIs.UPDATE_VENUE, venueData.value, {})
+      response = await axiosInstance.post(APIs.UPDATE_VENUE, venueData.value)
     } else if (dialogMode.value === 'delete') {
       // 데이터 삭제 로직
-      response = await axiosInstance.post(APIs.DELETE_VENUE, requestData, {})
+      response = await axiosInstance.post(APIs.DELETE_VENUE, venueData.value)
     }
-
-    if (response.status === 200) {
-      message.value = response.data.message
-      fetchVenues()
-
-      // 새로운 이미지 화일이 선택된 경우 upload
-      if ((dialogMode.value === 'insert' || dialogMode.value === 'update') && newFileSelected) {
-        uploadFile()
-      }
-      newFileSelected = false
-      closeDialog()
-    }
+    message.value = response.data.message
+    fetchVenues()
+    closeDialog()
   } catch (error) {
     closeDialog()
     handleError(error)
@@ -333,15 +329,17 @@ const uploadFile = async () => {
       persistent: true,
     })
   } catch (error) {
+    const errorMessage = error.response.data.message
     Dialog.create({
       title: '알림',
-      message: `첨부화일 업로드 중 오류가 발생하였습니다.`,
+      message: errorMessage,
       ok: {
         label: '확인',
         color: 'primary',
       },
       persistent: true,
     })
+    venueData.value.venueImageFileName = oldFileName //오류가 발생하면 새로 선택한 파일명을 update하지 않는다.
     console.error('file upload error : ', error)
   }
 }
@@ -494,6 +492,7 @@ const setNewVenueData = (venue) => {
     venueGeneralInfo: venue.venue_general_info,
     venueImageFileName: venue.venue_img_file,
   }
+  oldFileName = venue.venue_img_file
 }
 
 // 입력값 검증
@@ -518,15 +517,13 @@ const resetForm = () => {
     venueName: '',
     venuePlaceInfo: '',
     venueGeneralInfo: '',
+    venueImageFileName: '',
   }
 }
 
 // 초기 데이터 로드
 onMounted(() => {
   fetchVenues()
-  onMounted(() => {
-    // console.log('$attrs:', $attrs) // 전달된 모든 속성 및 이벤트 표시
-  })
 })
 </script>
 

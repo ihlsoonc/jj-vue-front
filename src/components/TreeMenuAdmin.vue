@@ -1,53 +1,15 @@
 <template>
-  <q-header elevated>
-    <q-toolbar>
-      <!-- 햄버거 버튼 -->
-      <q-btn flat round dense icon="menu" @click="toggleDrawer" />
-      <q-toolbar-title>
-        선수 선발 및 훈련 관리 시스템
-        <!-- 로그인된 경우 사용자 이름 표시 -->
-        <span
-          v-if="username && username.trim() !== ''"
-          style="font-size: 14px; display: inline-block; margin-left: 8px"
-          >- {{ username }}님</span
-        >
-      </q-toolbar-title>
-      <q-btn-group spread>
-        <q-btn flat round dense icon="home" @click="handleClickAction('home')" />
-        <q-btn
-          flat
-          round
-          dense
-          label="로그인"
-          v-if="!isLoggedIn"
-          style="min-width: 80px; white-space: nowrap"
-          @click="handleClickAction('login')"
-        />
-        <q-btn
-          flat
-          round
-          dense
-          label="로그아웃"
-          icon="logout"
-          style="min-width: 100px; white-space: nowrap"
-          @click="handleClickAction('logout')"
-          v-if="isLoggedIn"
-        />
-      </q-btn-group>
-    </q-toolbar>
-  </q-header>
-
-  <!-- 사이드 메뉴 -->
-  <q-drawer v-model="leftDrawerOpen" show-if-above :width="200" :breakpoint="500" bordered>
-    <q-tree
-      :nodes="menuTree"
-      node-key="id"
-      @update:selected="handleTreeClick"
-      selected="selectedNode"
-      v-model:expanded="expandedNodes"
-      :expandable="true"
-    />
-  </q-drawer>
+  <!-- 트리 메뉴 -->
+  <q-tree
+    :nodes="menuTree"
+    node-key="id"
+    @update:selected="handleTreeClick"
+    selected="selectedNode"
+    v-model:expanded="expandedNodes"
+    :expandable="true"
+    style="min-width: 200px; max-width: 600px"
+  >
+  </q-tree>
 </template>
 
 <script setup>
@@ -62,23 +24,20 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  username: {
-    type: String,
-    default: null, // 기본값 설정
-  },
 })
 
 const emit = defineEmits(['link-action'])
-const leftDrawerOpen = ref(true) // 사이드 메뉴 열림 및 닫힘 flag
 const isUnmounted = ref(false) // 언마운트 상태를 추적
-const expandedNodes = ref([]) // 확장된 노드 상태를 관리, quasar기본 icon으로 tree를 expand/close할 수 있으나, 하위노드가 있는 메뉴자체를 click해도 expand/close되게 관리
+const expandedNodes = ref([]) // 확장된 노드 상태를 관리, 기본 icon으로 tree를 expand/close할 수 있으나, 하위노드가 있는 메뉴이름 자체를 click해도 expand/close되게 관리
 
-// 컴포넌트 언마운트 상태 관리
+// 컴포넌트가 unMount되었는지 확인
 onMounted(() => {
   isUnmounted.value = false // 마운트 시 초기화
 })
 
-//사이드 메뉴 구조 및 id(이후 routing에 이용하는) 정의
+// 메뉴 트리 데이터: 각 노드는 id, label, 하위 노드(children)로 구성
+// 로그인 상태에 따라 disabled 여부를 설정
+// id는 routes.js의 이름을 기술함.
 const menuTree = ref([
   {
     id: 'selectionAndAthleteManagement',
@@ -208,7 +167,8 @@ const menuTree = ref([
   },
 ])
 
-// 로그인 등으로 menu 상태가 변한 경우 각 트리 상태 Update
+// 로그인 상태 변화에 따라 메뉴 항목의 활성화 상태를 업데이트
+// 'registerUser' 메뉴는 항상 활성화됨.
 const updateMenuTree = () => {
   menuTree.value.forEach((node) => {
     if (node.children) {
@@ -224,7 +184,9 @@ const updateMenuTree = () => {
   })
 }
 
-// 메뉴 클릭 이벤트 핸들러
+// 트리 메뉴 클릭 이벤트 핸들러
+// 1. 하위 노드가 있는 경우: 해당 노드를 확장 또는 축소
+// 2. 하위 노드가 없는 경우: 메뉴 액션 실행
 const handleTreeClick = (selectedNode) => {
   // 선택된 노드가 배열인지 확인 (다중 선택 가능성)
   const nodeId = Array.isArray(selectedNode) ? selectedNode[0] : selectedNode
@@ -261,22 +223,18 @@ const handleTreeClick = (selectedNode) => {
   }
 }
 
-// 클릭 액션 실행
+// 선택된 메뉴 액션을 실행
+// 컴포넌트가 언마운트된 상태에서는 동작하지 않음.
 const handleClickAction = async (action) => {
   if (isUnmounted.value) {
-    console.log('---------------------------component unmounted')
+    console.log('컴포넌트가 언마운트되어 액션이 실행되지 않습니다.')
     return // 언마운트 상태 확인
   }
-
   emit('link-action', action)
 }
 
-// 왼쪽 메뉴를 show를 on/off toggle
-const toggleDrawer = () => {
-  leftDrawerOpen.value = !leftDrawerOpen.value
-}
-
-// watch를 사용하여 props 변화를 Tree에 반영(로그인 상태에 따른 menu enable, diable, login사용자 이름 표시 등)
+// 로그인 상태 변화 감지
+// props.isLoggedIn이 변경되면 메뉴 트리 상태를 업데이트
 watch(
   () => props.isLoggedIn,
   () => {
@@ -286,6 +244,4 @@ watch(
 )
 </script>
 
-<style scoped>
-/* Quasar 기본 스타일 활용 */
-</style>
+<style scoped></style>

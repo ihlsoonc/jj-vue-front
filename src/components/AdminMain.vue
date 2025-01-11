@@ -1,23 +1,67 @@
 <template>
-  <q-layout view="hHh lpR fFf">
-    <!-- 네비게이션 바 컴포넌트 -->
-    <NavBarAdmin
-      :isLoggedIn="isLoggedIn"
-      :hasSelectedMatch="hasSelectedMatch"
-      :username="username"
-      @link-action="handleNavigate"
-    />
-
-    <!-- 페이지 컨테이너 -->
-    <q-page-container>
-      <q-page>
-        <!-- router-view 표시 -->
-        <router-view @update-status="handleUpdateStatus" />
-      </q-page>
-      <q-card-section v-if="message">
-        <q-banner type="warning">{{ message }}</q-banner>
-      </q-card-section>
-    </q-page-container>
+  <q-layout view="hHh lpR fFf" class="full-height">
+    <q-header elevated>
+      <q-toolbar>
+        <!-- 햄버거 버튼 : tree menu의 open/close toggle용 -->
+        <q-btn flat round dense icon="menu" @click="toggleDrawer" />
+        <q-toolbar-title>
+          선수 선발 및 훈련 관리 시스템
+          <!-- 로그인된 경우 사용자 이름 표시 -->
+          <span
+            v-if="username && username.trim() !== ''"
+            style="font-size: 14px; display: inline-block; margin-left: 8px"
+            >- {{ username }}님</span
+          >
+        </q-toolbar-title>
+        <q-btn-group spread>
+          <q-btn flat round dense icon="home" @click="handleNavigate('home')" />
+          <q-btn
+            flat
+            round
+            dense
+            label="로그인"
+            v-if="!isLoggedIn"
+            style="min-width: 80px; white-space: nowrap"
+            @click="handleNavigate('login')"
+          />
+          <q-btn
+            flat
+            round
+            dense
+            label="로그아웃"
+            icon="logout"
+            style="min-width: 100px; white-space: nowrap"
+            @click="handleNavigate('logout')"
+            v-if="isLoggedIn"
+          />
+        </q-btn-group>
+      </q-toolbar>
+    </q-header>
+    <q-banner></q-banner>
+    <q-splitter v-model="splitterPosition" :limits="[10, 90]" vertical>
+      <!-- 트리메뉴 컴포넌트 -->
+      <template #before>
+        <div class="full-height-tree" v-show="showTreeMenu">
+          <TreeMenuAdmin
+            :isLoggedIn="isLoggedIn"
+            :hasSelectedMatch="hasSelectedMatch"
+            :username="username"
+            @link-action="handleNavigate"
+          />
+        </div>
+      </template>
+      <template #after>
+        <q-page-container>
+          <q-page>
+            <!-- menu에서 선택한 router-view 표시 -->
+            <router-view @update-status="handleUpdateStatus" />
+          </q-page>
+          <q-card-section v-if="message">
+            <q-banner type="warning">{{ message }}</q-banner>
+          </q-card-section>
+        </q-page-container>
+      </template>
+    </q-splitter>
   </q-layout>
 </template>
 
@@ -27,7 +71,8 @@ import { useRouter } from 'vue-router'
 import { Dialog } from 'quasar'
 import qs from 'qs'
 import axios from 'axios' //로그아웃에서는 토큰 유효성 검사 및 재발급이 필요없으므로 axiosInterceptor를 사용하지 않음
-import NavBarAdmin from './NavBarAdmin.vue' // 네비게이션 바 컴포넌트
+import TreeMenuAdmin from './TreeMenuAdmin.vue' // 네비게이션 바 컴포넌트
+
 import { navigate } from '../utils/navigate' // 페이지 이동 유틸리티 함수
 import { APIs } from '../utils/APIs'
 import {
@@ -36,8 +81,9 @@ import {
   saveSessionContext, //세션Context별로 local Storage에 data save
 } from '../utils/sessionFunctions' // 세션 설정 유틸리티 함수
 import { messageCommon } from '../utils/messageCommon'
+const splitterPosition = ref(10) // 초기 수직 분할 위치 (%)
 
-// Vue Router 사용
+//vue-router 사용
 const router = useRouter()
 
 // sessionContext : navigation path & localStorate prefix 등에 사용함.
@@ -50,7 +96,13 @@ let localSessionData = ''
 const message = ref('')
 const isLoggedIn = ref(false) // 로그인 상태 여부
 const hasSelectedMatch = ref(false) // 경기 선택 여부
-const username = ref('')
+const username = ref('') //로그인 사용자 이름
+const showTreeMenu = ref(true) // 사이드 메뉴 열림 및 닫힘 flag
+
+// tree 메뉴를 show toggle
+const toggleDrawer = () => {
+  showTreeMenu.value = !showTreeMenu.value
+}
 
 // router-view에서 상태가 변경되었을때 업데이트 함수 (e.g. 로그인 실행, 경기 선택 등)
 const handleUpdateStatus = (status) => {
@@ -143,5 +195,6 @@ onMounted(() => {
   handleNavigate('home')
 })
 </script>
-
+.full-height { height: 100%; width: 100%; } .full-height-tree { height: 100%; overflow: auto; /*
+트리 메뉴가 길 경우 스크롤 허용 */ }
 <style scoped></style>
