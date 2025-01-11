@@ -51,3 +51,8 @@ Application 환경 변수
 프로그램 수행
 . server 프로젝트 폴더에서 : mvn clean install; mvn spring-boot:run
 . kpcsrm 프로젝트 퐆더에서 : quasar dev 수행
+
+비고
+  ManageVenueAgGrid.vue에는 q-page가 중복으로 정의되어 있음(이미 Parent에 정의되어 있음).
+  정의가 없으면 extraneous non-emits event listeners (updateStatus) were passed to component but could not be automatically inherited because component renders fragment or text root nodes. 경고 발생
+  (원인 파악 중)
