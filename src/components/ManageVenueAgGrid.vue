@@ -17,11 +17,8 @@
             class="ag-theme-alpine"
             :rowData="venueArray"
             :columnDefs="columnDefs"
-            :pagination="true"
-            :paginationPageSize="paginationPageSize"
             :gridOptions="gridOptions"
             style="width: 100%; height: 350px"
-            rowSelection="single"
             @grid-ready="onGridReady"
             @rowClicked="onRowClick"
             @cellClicked="onCellClicked"
@@ -79,6 +76,7 @@
               :disable="dialogMode === 'delete'"
               class="q-mb-md"
             />
+            <!-- 업로드 파일 선택을 위해 input tag사용함 -->
             <div class="columnflex-container" v-if="dialogMode !== 'delete'">
               <p>업로드 파일 선택</p>
               <input id="fileInput" type="file" @change="onFileSelected" class="col-12 col-md-6" />
@@ -127,7 +125,6 @@ const gridApi = ref(null)
 const message = ref('')
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"
-const paginationPageSize = 10
 let newFileSelected = false //새로운 upload화일 선택 여부
 
 //경기장 데이터 배열
@@ -139,6 +136,7 @@ const venueData = ref({
   venueName: '',
   venuePlaceInfo: '',
   venueGeneralInfo: '',
+  venueImage: '',
   venueImageFileName: '',
 })
 
@@ -178,11 +176,15 @@ const columnDefs = [
 // ag-grid 옵션
 const gridOptions = {
   defaultColDef: {
-    resizable: true,
+    resizable: true, // 열 크기 조정 가능
   },
-  pagination: true,
-  paginationPageSize: 10,
-  rowHeight: 40,
+  pagination: true, // 페이지네이션 활성화
+  paginationPageSize: 10, // 페이지당 행 수
+  paginationPageSizeSelector: [10, 20, 50, 100],
+  rowHeight: 40, // 행 높이 설정
+  selection: {
+    mode: 'single', // 행 선택 모드 (single 또는 multiple)
+  },
 }
 
 // Ag-Grid 초기화
@@ -220,6 +222,7 @@ const openDialog = (mode, row = null) => {
 // 다이얼로그 닫기
 const closeDialog = () => {
   dialogVisible.value = false
+  resetForm()
 }
 
 // 행 클릭 이벤트 - 현재 action은 없고 console에 logging만
@@ -309,6 +312,7 @@ const downloadFile = async (venue) => {
   }
 }
 
+// 화일 upload
 const uploadFile = async () => {
   const formData = new FormData()
 
@@ -404,7 +408,7 @@ const fetchVenues = async () => {
       venueArray.value = response.data
     }
   } catch (error) {
-    console.error('Error fetching venues:', error)
+    handleError(error)
   }
 }
 
@@ -489,7 +493,9 @@ const resetForm = () => {
 }
 
 // 초기 데이터 로드
-onMounted(fetchVenues)
+onMounted(() => {
+  fetchVenues()
+})
 </script>
 
 <style scoped>

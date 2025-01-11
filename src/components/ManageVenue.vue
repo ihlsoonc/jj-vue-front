@@ -122,7 +122,7 @@
         </q-form>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn flat label="취소" color="negative" @click="closeDialog" />
+        <q-btn flat label="취소" color="negative" @click="closeDialog" />&nbsp;&nbsp;
         <q-btn flat label="확인" color="primary" @click="handleDialogSubmit" />
       </q-card-actions>
     </q-card>
@@ -137,9 +137,9 @@ import { Dialog } from 'quasar'
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import 'jspdf-autotable'
-import batangFont from '../assets/fonts/Batang-01.ttf' // 폰트 파일 경로
-import { getSessionContext } from '../utils/sessionFunctions'
+import batangFont from '../assets/fonts/Batang-01.ttf'
 import { APIs } from '../utils/APIs'
+import { getSessionContext } from '../utils/sessionFunctions'
 import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
 
@@ -151,6 +151,8 @@ const sessionContext = getSessionContext()
 
 // 입력 및 상태 관련 변수
 const message = ref('')
+const dialogVisible = ref(false)
+const dialogMode = ref('') // "insert", "update", "delete"
 let newFileSelected = false //새로운 upload화일 선택 여부
 
 //경기장 데이터 배열
@@ -166,7 +168,7 @@ const venueData = ref({
   venueImageFileName: '',
 })
 
-//Table Columns 정의
+//qTable Columns 정의
 const columns = [
   {
     name: 'venue_cd',
@@ -212,16 +214,14 @@ const columns = [
 const pagination = ref({ page: 1, rowsPerPage: 10 })
 
 //Dialog 타이틀
-const dialogVisible = ref(false)
-const dialogMode = ref('') // "insert", "update", "delete"
 const dialogTitle = computed(() => {
   switch (dialogMode.value) {
     case 'insert':
-      return `경기장 추가 : 입력 후 확인버튼을 클릭하세요.`
+      return `경기장 추가`
     case 'update':
-      return '경기장 수정 : 수정 후 확인버튼을 클릭하세요.'
+      return '경기장 수정'
     case 'delete':
-      return '삭제 정보가 맞으면 확인버튼을 클릭하세요.'
+      return '경기장 삭제'
     default:
       return ''
   }
@@ -243,6 +243,11 @@ const openDialog = (mode, row = null) => {
 const closeDialog = () => {
   dialogVisible.value = false
   resetForm()
+}
+
+// 행 클릭 이벤트 - 현재 action은 없고 console에 logging만
+const onRowClick = (event) => {
+  console.log('Row clicked:', event.data)
 }
 
 // 다이얼로그 확인 버튼 처리
@@ -419,7 +424,7 @@ const handleSaveToPdf = async () => {
 // 경기장 데이터 전체 가져오기
 const fetchVenues = async () => {
   try {
-    const response = await axiosInstance.get(APIs.GET_ALL_VENUES, {})
+    const response = await axiosInstance.get(APIs.GET_ALL_VENUES)
     if (response.status === 200) {
       venueArray.value = response.data
     }
