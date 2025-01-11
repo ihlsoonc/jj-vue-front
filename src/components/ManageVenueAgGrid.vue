@@ -336,7 +336,7 @@ const uploadFile = async () => {
       },
       persistent: true,
     })
-    handleError(error)
+    console.error('file upload error : ', error)
   }
 }
 
