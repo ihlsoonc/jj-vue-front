@@ -1,36 +1,34 @@
 <template>
-  <div class="common-container">
-    <q-card v-if="!venueArray || venueArray.length === 0">
-      <br />
-      <br />
-      <br />
-      <q-banner>현재 경기장 정보가 없습니다.</q-banner>
-      <br />
-      <br />
-      <br />
-    </q-card>
+  <q-card v-if="!venueArray || venueArray.length === 0">
+    <br />
+    <br />
+    <br />
+    <q-banner>현재 경기장 정보가 없습니다.</q-banner>
+    <br />
+    <br />
+    <br />
+  </q-card>
 
-    <div v-if="venueArray && venueArray.length > 0" class="columnflex-container">
-      <h6>경기장을 선택하세요.</h6>
-      <q-list>
-        <q-item v-for="(venue, index) in venueArray" :key="venue.venue_cd" class="q-mb-md">
-          <q-card @click="handleSelectVenue(index)" class="full-width">
-            <q-card-section>
-              <div class="text-h6">{{ venue.venue_name }}</div>
-            </q-card-section>
-            <!-- q-img사용시 이미지가 안떠  img tag사용 -->
-            <img
-              :src="getImageUrl(venue.venue_img_file)"
-              :alt="venue.venue_name"
-              class="venue-image"
-              @click="handleSelectVenue(index)"
-              ratio="16/9"
-            />
-          </q-card>
-        </q-item>
-      </q-list>
-    </div>
-  </div>
+  <q-card v-if="venueArray && venueArray.length > 0" class="columnflex-container">
+    <h6>경기장을 선택하세요.</h6>
+    <q-list>
+      <q-item v-for="(venue, index) in venueArray" :key="venue.venue_cd" class="q-mb-md">
+        <q-card @click="handleSelectVenue(index)" class="full-width">
+          <q-card-section>
+            <div class="text-h6">{{ venue.venue_name }}</div>
+          </q-card-section>
+          <!-- q-img사용시 이미지가 안떠  img tag사용 -->
+          <img
+            :src="getImageUrl(venue.venue_img_file)"
+            :alt="venue.venue_name"
+            class="venue-image"
+            @click="handleSelectVenue(index)"
+            ratio="16/9"
+          />
+        </q-card>
+      </q-item>
+    </q-list>
+  </q-card>
 </template>
 
 <script setup>
@@ -116,23 +114,5 @@ onMounted(async () => {
   display: block;
   width: 100%;
   height: auto;
-}
-
-h6 {
-  align-self: center;
-}
-
-button {
-  padding: 8px;
-  font-size: 14px;
-  border: none;
-  cursor: pointer;
-  background-color: white;
-  border-radius: 5px;
-}
-
-button:hover {
-  background-color: white;
-  cursor: pointer;
 }
 </style>

@@ -268,15 +268,6 @@ const handleDialogSubmit = async () => {
       // 새로운 이미지 화일이 선택된 경우 upload
       if ((dialogMode.value === 'insert' || dialogMode.value === 'update') && newFileSelected) {
         uploadFile()
-        Dialog.create({
-          title: '알림',
-          message: `첨부화일이 업로드되었습니다.`,
-          ok: {
-            label: '확인',
-            color: 'primary',
-          },
-          persistent: true,
-        })
       }
       newFileSelected = false
       closeDialog()
@@ -326,7 +317,25 @@ const uploadFile = async () => {
         'Content-Type': 'multipart/form-data', // 파일 업로드에 적합한 헤더 설정
       },
     })
+    Dialog.create({
+      title: '알림',
+      message: `첨부화일이 업로드되었습니다.`,
+      ok: {
+        label: '확인',
+        color: 'primary',
+      },
+      persistent: true,
+    })
   } catch (error) {
+    Dialog.create({
+      title: '알림',
+      message: `첨부화일 업로드 중 오류가 발생하였습니다.`,
+      ok: {
+        label: '확인',
+        color: 'primary',
+      },
+      persistent: true,
+    })
     handleError(error)
   }
 }

@@ -1,5 +1,6 @@
 <template>
-  <q-page class="common-container q-pa-md">
+  <!-- <q-page class="common-container q-pa-md"> -->
+  <q-card>
     <h6>사용자 조회 및 수정</h6>
 
     <!-- 사용자 조회 폼 -->
@@ -21,7 +22,7 @@
     <q-banner v-if="message" type="info">{{ message }}</q-banner>
     <br />
     <!-- 사용자 정보 수정 폼 -->
-    <div v-if="updateMode && userData" class="q-mt-lg">
+    <q-card v-if="updateMode && userData" class="q-mt-lg">
       <q-form @submit.prevent="handleUpdate">
         <q-input
           v-model="userData.username"
@@ -76,8 +77,9 @@
         <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button>
         <button type="reset" @click="handleReset">취소</button>
       </q-form>
-    </div>
-  </q-page>
+    </q-card>
+  </q-card>
+  <!-- </q-page> -->
 </template>
 
 <script setup>
