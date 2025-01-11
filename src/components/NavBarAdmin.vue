@@ -44,6 +44,8 @@
       node-key="id"
       @update:selected="handleTreeClick"
       selected="selectedNode"
+      v-model:expanded="expandedNodes"
+      :expandable="true"
     />
   </q-drawer>
 </template>
@@ -69,6 +71,7 @@ const props = defineProps({
 const emit = defineEmits(['link-action'])
 const leftDrawerOpen = ref(true) // 사이드 메뉴 열림 및 닫힘 flag
 const isUnmounted = ref(false) // 언마운트 상태를 추적
+const expandedNodes = ref([]) // 확장된 노드 상태를 관리, quasar기본 icon으로 tree를 expand/close할 수 있으나, 하위노드가 있는 메뉴자체를 click해도 expand/close되게 관리
 
 // 컴포넌트 언마운트 상태 관리
 onMounted(() => {
@@ -221,20 +224,44 @@ const updateMenuTree = () => {
   })
 }
 
-// 메뉴 선택시 메뉴 id를 get
+// 메뉴 클릭 이벤트 핸들러
 const handleTreeClick = (selectedNode) => {
-  if (Array.isArray(selectedNode) && selectedNode.length > 0) {
-    const nodeId = selectedNode[0] // 다중 선택의 경우 첫번째 노드 ID 가져오기
-    handleClickAction(nodeId)
-  } else if (typeof selectedNode === 'string') {
-    // 단일 선택된 노드 ID인 경우
-    handleClickAction(selectedNode)
+  // 선택된 노드가 배열인지 확인 (다중 선택 가능성)
+  const nodeId = Array.isArray(selectedNode) ? selectedNode[0] : selectedNode
+
+  // 노드 검색 (최상위 노드인지 확인하기 위해)
+  const findNodeById = (nodes, id) => {
+    for (const node of nodes) {
+      if (node.id === id) {
+        return node
+      }
+      if (node.children) {
+        const found = findNodeById(node.children, id)
+        if (found) return found
+      }
+    }
+    return null
+  }
+
+  const clickedNode = findNodeById(menuTree.value, nodeId)
+
+  if (clickedNode && clickedNode.children) {
+    // 최상위 노드이거나 하위 노드가 있는 경우 -> 왼쪽 메뉴 토글 동작
+    const isExpanded = expandedNodes.value.includes(nodeId)
+    if (isExpanded) {
+      // 이미 열려 있다면 닫음
+      expandedNodes.value = expandedNodes.value.filter((id) => id !== nodeId)
+    } else {
+      // 닫혀 있다면 열음
+      expandedNodes.value.push(nodeId)
+    }
   } else {
-    console.error('Invalid selectedNode format:', selectedNode)
+    // 하위 노드가 없는 경우 -> handleClickAction 실행
+    handleClickAction(nodeId)
   }
 }
 
-// 메뉴 클릭 이벤트 핸들러
+// 클릭 액션 실행
 const handleClickAction = async (action) => {
   if (isUnmounted.value) {
     console.log('---------------------------component unmounted')
@@ -244,7 +271,7 @@ const handleClickAction = async (action) => {
   emit('link-action', action)
 }
 
-// lfet 메뉴를 show를 on/off toggle
+// 왼쪽 메뉴를 show를 on/off toggle
 const toggleDrawer = () => {
   leftDrawerOpen.value = !leftDrawerOpen.value
 }
