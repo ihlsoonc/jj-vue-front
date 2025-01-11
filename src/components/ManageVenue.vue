@@ -10,7 +10,7 @@
         <br />
         <br />
       </q-card>
-      <div v-else>
+      <q-card v-else>
         <q-table
           :rows="venueArray"
           :columns="columns"
@@ -50,7 +50,7 @@
             </div>
           </template>
         </q-table>
-      </div>
+      </q-card>
       <q-btn
         @click="openDialog('insert')"
         label="신규 경기장 추가"

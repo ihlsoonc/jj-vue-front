@@ -11,7 +11,7 @@
           <br />
           <br />
         </q-card>
-        <div v-else>
+        <q-card v-else>
           <!-- Ag-Grid 사용 -->
           <ag-grid-vue
             class="ag-theme-alpine"
@@ -23,7 +23,7 @@
             @rowClicked="onRowClick"
             @cellClicked="onCellClicked"
           ></ag-grid-vue>
-        </div>
+        </q-card>
         <!-- 신규 경기장 추가 -->
         <q-btn
           @click="openDialog('insert')"
