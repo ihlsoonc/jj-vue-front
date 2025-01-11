@@ -10,12 +10,14 @@
 
     <!-- 페이지 컨테이너 -->
     <q-page-container>
-      <!-- router-view 표시 -->
-      <router-view @update-status="handleUpdateStatus" />
+      <q-page>
+        <!-- router-view 표시 -->
+        <router-view @update-status="handleUpdateStatus" />
+      </q-page>
+      <q-card-section v-if="message">
+        <q-banner type="warning">{{ message }}</q-banner>
+      </q-card-section>
     </q-page-container>
-    <q-card-section v-if="message">
-      <q-banner type="warning">{{ message }}</q-banner>
-    </q-card-section>
   </q-layout>
 </template>
 

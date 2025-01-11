@@ -1,79 +1,78 @@
 <template>
-  <q-page class="common-container">
-    <q-card class="q-pa-md q-mb-lg" flat bordered>
-      <q-card-section>
-        <q-card v-if="!venueArray || venueArray.length === 0">
-          <br />
-          <br />
-          <br />
-          <q-banner>현재 경기장 정보가 없습니다.</q-banner>
-          <br />
-          <br />
-          <br />
-        </q-card>
-        <div v-else>
-          <q-table
-            :rows="venueArray"
-            :columns="columns"
-            separator="cell"
-            row-key="venue_cd"
-            v-model:pagination="pagination"
-            flat
-            bordered
-            title="경기장 목록"
-            @row-click="onRowClick"
-          >
-            <template v-slot:body-cell-actions="props">
-              <div class="btn-container">
-                <q-btn
-                  dense
-                  size="sm"
-                  color="grey-3"
-                  text-color="black"
-                  label="첨부보기"
-                  @click="downloadFile(props.row)"
-                />
-                <q-btn
-                  dense
-                  size="sm"
-                  color="primary"
-                  label="수정"
-                  @click="openDialog('update', props.row)"
-                />
-                <q-btn
-                  dense
-                  size="sm"
-                  color="warning"
-                  text-color="black"
-                  label="삭제"
-                  @click="openDialog('delete', props.row)"
-                />
-              </div>
-            </template>
-          </q-table>
-        </div>
-        <q-btn
-          @click="openDialog('insert')"
-          label="신규 경기장 추가"
-          color="primary"
-          class="q-mt-md"
-        />&nbsp;&nbsp;
-        <q-btn
-          @click="handleSaveToExcel"
-          label="Excel로 저장"
-          class="q-mt-md"
-          color="secondary"
-        />&nbsp;&nbsp;
-        <q-btn
-          @click="handleSaveToPdf"
-          label="PDF로 저장"
-          class="q-mt-md"
-          color="secondary"
-        />&nbsp;&nbsp;
-      </q-card-section>
-    </q-card>
-    <q-banner v-if="message" type="info" class="q-mt-md">{{ message }}</q-banner>
-  </q-page>
+  <q-card class="q-pa-md q-mb-lg" flat bordered>
+    <q-card-section>
+      <q-card v-if="!venueArray || venueArray.length === 0">
+        <br />
+        <br />
+        <br />
+        <q-banner>현재 경기장 정보가 없습니다.</q-banner>
+        <br />
+        <br />
+        <br />
+      </q-card>
+      <div v-else>
+        <q-table
+          :rows="venueArray"
+          :columns="columns"
+          separator="cell"
+          row-key="venue_cd"
+          v-model:pagination="pagination"
+          flat
+          bordered
+          title="경기장 목록"
+          @row-click="onRowClick"
+        >
+          <template v-slot:body-cell-actions="props">
+            <div class="btn-container">
+              <q-btn
+                dense
+                size="sm"
+                color="grey-3"
+                text-color="black"
+                label="첨부보기"
+                @click="downloadFile(props.row)"
+              />
+              <q-btn
+                dense
+                size="sm"
+                color="primary"
+                label="수정"
+                @click="openDialog('update', props.row)"
+              />
+              <q-btn
+                dense
+                size="sm"
+                color="warning"
+                text-color="black"
+                label="삭제"
+                @click="openDialog('delete', props.row)"
+              />
+            </div>
+          </template>
+        </q-table>
+      </div>
+      <q-btn
+        @click="openDialog('insert')"
+        label="신규 경기장 추가"
+        color="primary"
+        class="q-mt-md"
+      />&nbsp;&nbsp;
+      <q-btn
+        @click="handleSaveToExcel"
+        label="Excel로 저장"
+        class="q-mt-md"
+        color="secondary"
+      />&nbsp;&nbsp;
+      <q-btn
+        @click="handleSaveToPdf"
+        label="PDF로 저장"
+        class="q-mt-md"
+        color="secondary"
+      />&nbsp;&nbsp;
+    </q-card-section>
+  </q-card>
+  <q-banner v-if="message" type="info" class="q-mt-md">{{ message }}</q-banner>
+  <div v-bind="$attrs"></div>
   <q-dialog v-model="dialogVisible" persistent>
     <q-card style="min-width: 400px">
       <q-card-section>
@@ -433,7 +432,7 @@ const fetchVenues = async () => {
   }
 }
 
-//파일 선택후 파일명을 검증하고 newFileSelected flag set
+//파일 선택 후 파일명을 검증하고 newFileSelected flag set
 const onFileSelected = (event) => {
   const file = event.target.files ? event.target.files[0] : null
 
@@ -516,6 +515,9 @@ const resetForm = () => {
 // 초기 데이터 로드
 onMounted(() => {
   fetchVenues()
+  onMounted(() => {
+    // console.log('$attrs:', $attrs) // 전달된 모든 속성 및 이벤트 표시
+  })
 })
 </script>
 
