@@ -9,11 +9,9 @@
  */
 
 export const navigate = (router, sessionContext, routeName, query = null) => {
-  router.push({ name: routeName, ...(query && { query }) }).catch((err) =>
-    console.error('라우팅 에러:', {
-      routeName,
-      query,
-      error: err.message || err,
-    }),
-  )
+  try {
+    router.push({ name: routeName, ...(query && { query }) })
+  } catch (err) {
+    alert('라우팅 오류 : ' + err.message)
+  }
 }

@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 
 const props = defineProps({
   isLoggedIn: {
@@ -68,6 +68,12 @@ const props = defineProps({
 
 const emit = defineEmits(['link-action'])
 const leftDrawerOpen = ref(true) // 사이드 메뉴 열림 및 닫힘 flag
+const isUnmounted = ref(false) // 언마운트 상태를 추적
+
+// 컴포넌트 언마운트 상태 관리
+onMounted(() => {
+  isUnmounted.value = false // 마운트 시 초기화
+})
 
 //사이드 메뉴 구조 및 id(이후 routing에 이용하는) 정의
 const menuTree = ref([
@@ -228,16 +234,22 @@ const handleTreeClick = (selectedNode) => {
   }
 }
 
-// 선택 메뉴를 parent에 전달
-const handleClickAction = (action) => {
+// 메뉴 클릭 이벤트 핸들러
+const handleClickAction = async (action) => {
+  if (isUnmounted.value) {
+    console.log('---------------------------component unmounted')
+    return // 언마운트 상태 확인
+  }
+
   emit('link-action', action)
 }
 
+// lfet 메뉴를 show를 on/off toggle
 const toggleDrawer = () => {
   leftDrawerOpen.value = !leftDrawerOpen.value
 }
 
-// watch를 사용하여 props 변화를 Tree에 반영(로그인 상태에 따른 menu enable, diable, login사용자 이름 등)
+// watch를 사용하여 props 변화를 Tree에 반영(로그인 상태에 따른 menu enable, diable, login사용자 이름 표시 등)
 watch(
   () => props.isLoggedIn,
   () => {
