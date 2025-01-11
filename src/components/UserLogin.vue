@@ -1,51 +1,49 @@
 <template>
-  <q-page class="q-pa-md">
-    <div class="q-gutter-md">
-      <q-card class="q-pa-md">
-        <q-card-section>
-          <div class="text-center">로그인</div>
-        </q-card-section>
+  <div class="q-gutter-md">
+    <q-card class="q-pa-md">
+      <q-card-section>
+        <div class="text-center">로그인</div>
+      </q-card-section>
 
-        <q-card-section>
-          <q-form class="q-gutter-md">
-            <q-input
-              v-model="userData.query"
-              label="전화번호"
-              hint="전화번호 11자리"
-              filled
-              type="tel"
-              maxlength="11"
-              minlength="11"
-              @update:model-value="revalidateUser"
-            />
-            <q-input
-              v-model="userData.password"
-              label="암호"
-              type="password"
-              hint="비밀번호를 입력하세요"
-              filled
-              @update:model-value="revalidateUser"
-            />
-          </q-form>
-        </q-card-section>
-        <q-btn @click="handleSubmit" type="submit" label="로그인" color="primary" />
-        <q-card-section v-if="message">
-          <q-banner type="warning">{{ message }}</q-banner>
-        </q-card-section>
-
-        <q-card-actions align="around">
-          <q-btn
-            label="비밀번호 찾기"
-            @click="handleNavigate('changePassword', 1)"
-            flat
-            color="standard"
+      <q-card-section>
+        <q-form class="q-gutter-md">
+          <q-input
+            v-model="userData.query"
+            label="전화번호"
+            hint="전화번호 11자리"
+            filled
+            type="tel"
+            maxlength="11"
+            minlength="11"
+            @update:model-value="revalidateUser"
           />
-          <q-btn label="비밀번호 변경" @click="handleNavigate('changePassword', 2)" flat />
-          <q-btn v-if="!isRootUser" label="회원가입" @click="handleNavigate('registerUser')" flat />
-        </q-card-actions>
-      </q-card>
-    </div>
-  </q-page>
+          <q-input
+            v-model="userData.password"
+            label="암호"
+            type="password"
+            hint="비밀번호를 입력하세요"
+            filled
+            @update:model-value="revalidateUser"
+          />
+        </q-form>
+      </q-card-section>
+      <q-btn @click="handleSubmit" type="submit" label="로그인" color="primary" />
+      <q-card-section v-if="message">
+        <q-banner type="warning">{{ message }}</q-banner>
+      </q-card-section>
+
+      <q-card-actions align="around">
+        <q-btn
+          label="비밀번호 찾기"
+          @click="handleNavigate('changePassword', 1)"
+          flat
+          color="standard"
+        />
+        <q-btn label="비밀번호 변경" @click="handleNavigate('changePassword', 2)" flat />
+        <q-btn v-if="!isRootUser" label="회원가입" @click="handleNavigate('registerUser')" flat />
+      </q-card-actions>
+    </q-card>
+  </div>
 </template>
 
 <script setup>
