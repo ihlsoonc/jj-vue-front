@@ -1,5 +1,5 @@
 git remote add origin https://github.com/ihlsoonc/kpcnrm.git
-git init;git add .;git commit -m 'v0' ;git push origin master
+
 
 Quasar project설치 :
 
@@ -10,7 +10,7 @@ Quasar project설치 :
   .	npm init quasar (default option으로 설치)
   .	package이름 kpcnrm
   .	product name, description등 기술
--	디렉토리 이동 : cd kpcnrm
+-	프로젝트 디렉토리로 이동 : cd kpcnrm
 -	필요한 모듈 설치 : 
   .	npm install axios
   .	npm install xlsx
@@ -26,7 +26,7 @@ Quasar project설치 :
 
 Server port 및 web port(개발서버)수정방법
 - 서버
-  . application.properties의 serverport : 9001 수정
+  . application.properties의 server.port=9001 수정
   . application.yml의 아래 수정
       webPort: 9000
       baseUrl: "http://localhost:9001/api"
@@ -36,19 +36,18 @@ Server port 및 web port(개발서버)수정방법
   . Axiosinterceptor.js,
   . APIs.js
 
-DB start:port 
-  . application.properties의 데이터 베이스 설정 부분 수정 - 현재 3306
+- DB start:port 
+  . application.properties의 데이터 베이스 설정 부분 수정 - spring.datasource.url=jdbc:mariadb://localhost:3306/BidsData
 
 Application 환경 변수
- - application.yml에 정의되어 있음.(알림톡, 이니시스, SMS , jwt유효기간) 등
-
+ - application.yml에 정의되어 있음.(알림톡, 이니시스, SMS , jwt유효 기간) 등
 
 참고사항
-. 회원 가입시, 전화번호(key)와 이메일은 중복을 허용하지 않는다.
+. 회원 가입시, 전화번호(key)와 이메일은 중복을 허용하지 않음.
 . 인증코드 전송이 필요한 경우 테스트 전화번호를 임의로 넣을 수 있도록 응답메시지에 인증코드가 같이 전송됨. 
 . 실제 전송루틴은 주석으로 처리됨(SmsService.java).
   // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
 
 프로그램 수행
-. bidserver 프로젝트에서 : mvn clean install; mvn spring-boot:run
-. bidfront 프로젝트에서 : quasar dev 수행
+. server 프로젝트 폴더에서 : mvn clean install; mvn spring-boot:run
+. kpcsrm 프로젝트 퐆더에서 : quasar dev 수행
