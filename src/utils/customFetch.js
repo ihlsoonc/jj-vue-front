@@ -28,9 +28,10 @@ async function customFetch(url, options = {}) {
   // 기본 헤더 설정
   const headers = {
     ...options.headers,
-    'Content-Type': 'application/json', // 기본 Content-Type을 JSON으로 설정
+    ...(!options.body || !(options.body instanceof FormData)
+      ? { 'Content-Type': 'application/json' }
+      : {}),
   }
-
   // 세션에서 액세스 토큰 가져오기
   const accessTokenObj = fetchSessionData(sessionContext, ['authToken'])
   const accessToken = accessTokenObj ? accessTokenObj.authToken : null
@@ -51,7 +52,7 @@ async function customFetch(url, options = {}) {
 
     // 응답이 성공적인 경우
     if (response.ok) {
-      return response.json() // JSON 데이터 반환
+      return response
     } else {
       let errorData = {}
 

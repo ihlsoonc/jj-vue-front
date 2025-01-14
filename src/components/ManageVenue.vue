@@ -1,6 +1,7 @@
 <template>
   <q-card class="q-pa-md q-mb-lg" flat bordered>
     <q-card-section>
+      <!-- 경기장 정보가 없는 경우 -->
       <q-card v-if="!venueArray || venueArray.length === 0">
         <br />
         <br />
@@ -10,6 +11,7 @@
         <br />
         <br />
       </q-card>
+      <!-- 경기장 정보가 있는는 경우 -->
       <q-card v-else>
         <q-table
           :rows="venueArray"
@@ -51,6 +53,7 @@
           </template>
         </q-table>
       </q-card>
+      <!-- 버튼: 경기장 추가, 엑셀 저장, PDF 저장 -->
       <q-btn
         @click="openDialog('insert')"
         label="신규 경기장 추가"
@@ -71,8 +74,11 @@
       />&nbsp;&nbsp;
     </q-card-section>
   </q-card>
+
+  <!-- 메시지 표시 -->
   <q-banner v-if="message" type="info" class="q-mt-md">{{ message }}</q-banner>
-  <div v-bind="$attrs"></div>
+  <!-- <div v-bind="$attrs"></div> -->
+  <!-- 다이얼로그 -->
   <q-dialog v-model="dialogVisible" persistent>
     <q-card style="min-width: 400px">
       <q-card-section>
@@ -120,6 +126,7 @@
           />
         </q-form>
       </q-card-section>
+      <!-- 다이얼로그 버튼: 취소, 확인 -->
       <q-card-actions align="right">
         <q-btn flat label="취소" color="negative" @click="closeDialog" />&nbsp;&nbsp;
         <q-btn flat label="확인" color="primary" @click="handleDialogSubmit" />
@@ -142,18 +149,19 @@ import { getSessionContext } from '../utils/sessionFunctions'
 import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
 
+// 라우터
 const router = useRouter()
 
 //세션 관련 변수
 const sessionContext = getSessionContext()
 // const localSessionData = fetchSessionData(sessionContext, ['telno'])
 
-// 입력 및 상태 관련 변수
+// 메시지 및 다이얼로그 상태 관리
 const message = ref('')
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"
 let newFileSelected = false //새로운 upload화일 선택 여부
-let oldFileName = '' //화일size초과 등 화일upload실패시 새로선택한 화일명 대신 기존 파일이름을 유지하는 용도.
+let oldFileName = '' // 업로드 실패 시 기존 파일명 유지용 변수
 
 //경기장 데이터 배열
 const venueArray = ref([])
@@ -168,7 +176,7 @@ const venueData = ref({
   venueImageFileName: '',
 })
 
-//qTable Columns 정의
+// 테이블 컬럼 정의
 const columns = [
   {
     name: 'venue_cd',
@@ -211,9 +219,10 @@ const columns = [
   },
 ]
 
+// 테이블 페이지네이션
 const pagination = ref({ page: 1, rowsPerPage: 10 })
 
-//Dialog 타이틀
+// 다이얼로그 제목
 const dialogTitle = computed(() => {
   switch (dialogMode.value) {
     case 'insert':
@@ -279,8 +288,8 @@ const handleDialogSubmit = async () => {
       body: JSON.stringify(venueData.value), // venueData를 JSON으로 직렬화
     })
     // 성공 상태 처리
-    console.log('Success: Starting success block')
-    message.value = response.message // 서버 응답 메시지 설정
+    const responseData = await response.json()
+    message.value = responseData.message // 서버 응답 메시지 설정
     fetchVenues() // 목록 갱신
 
     closeDialog() // 다이얼로그 닫기
@@ -297,26 +306,31 @@ const downloadFile = async (venue) => {
     message.value = '첨부화일이 없습니다.'
     return
   }
+
   try {
-    const response = await customFetch(APIs.DOWNLOAD_VENUE_IMAGE, {
+    const url = `${APIs.DOWNLOAD_VENUE_IMAGE}?fileName=${encodeURIComponent(fileName)}` // URL에 쿼리스트링 추가
+    const response = await customFetch(url, {
       method: 'GET',
-      query: {
-        fileName,
-      },
     })
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
 
     // Blob 데이터 생성
     const blob = await response.blob() // 응답 데이터를 Blob으로 변환
-    const url = window.URL.createObjectURL(blob)
+    const blobUrl = window.URL.createObjectURL(blob) // Blob URL 생성
 
     // 다운로드 링크 생성 및 트리거
     const link = document.createElement('a')
-    link.href = url
+    link.href = blobUrl
     link.setAttribute('download', fileName) // 파일 이름 설정
     document.body.appendChild(link)
     link.click()
     link.remove() // 링크 제거
-    window.URL.revokeObjectURL(url) // Blob URL 해제
+
+    // Blob URL 해제
+    window.URL.revokeObjectURL(blobUrl)
   } catch (error) {
     handleError(error) // 에러 처리
   }
@@ -338,12 +352,11 @@ const uploadFile = async () => {
   // FormData가 올바르게 구성되었는지 확인
   console.log('FormData 구성 확인:', formData.get('file'), formData.get('venueId'))
   try {
-    // 서버로 파일 업로드
-    // await customFetch(APIs.UPLOAD_MATCHINFO, {
-    //   method: 'POST',
-    //   // Content-Type 헤더는 formData 사용 시 자동으로 설정되므로 추가하지 않음
-    //   body: formData, // formData 객체
-    // })
+    await customFetch(APIs.UPLOAD_MATCHINFO, {
+      method: 'POST',
+      // Content-Type 헤더는 formData 사용 시 자동으로 설정되므로 추가하지 않음
+      body: formData, // formData 객체
+    })
 
     // 업로드 성공 시 다이얼로그 표시
     Dialog.create({
@@ -466,7 +479,7 @@ const fetchVenues = async () => {
     })
 
     // 응답 데이터 처리
-    venueArray.value = response
+    venueArray.value = await response.json()
   } catch (error) {
     handleError(error)
   }

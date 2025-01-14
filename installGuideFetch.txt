@@ -1,5 +1,5 @@
-git remote add origin https://github.com/ihlsoonc/kpcnrm.git
-
+git remote add origin https://github.com/ihlsoonc/kpcnrm.git 
+branch Name : fetch
 
 Quasar project설치 :
 
@@ -42,17 +42,19 @@ Application 환경 변수
  - application.yml에 정의되어 있음.(알림톡, 이니시스, SMS , jwt유효 기간) 등
 
 참고사항
-. 회원 가입시, 전화번호(key)와 이메일은 중복을 허용하지 않음.
-. 인증코드 전송이 필요한 경우 테스트 전화번호를 임의로 넣을 수 있도록 응답메시지에 인증코드가 같이 전송됨. 
-. 실제 전송루틴은 주석으로 처리됨(SmsService.java).
-  // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
+  - 회원 가입시, 전화번호(key)와 이메일은 중복을 허용하지 않음.
+  - 인증코드 전송이 필요한 경우 테스트 전화번호를 임의로 넣을 수 있도록 응답메시지에 인증코드가 같이 전송됨. 
+  - 실제 전송루틴은 주석으로 처리됨(SmsService.java).
+    // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
 
 프로그램 수행
-. server 프로젝트 폴더에서 : mvn clean install; mvn spring-boot:run
-. kpcsrm 프로젝트 퐆더에서 : quasar dev 수행
+  - server 프로젝트 폴더에서 : mvn clean install; mvn spring-boot:run
+  - kpcnrm 프로젝트 폴더에서 : quasar dev 수행
 
 비고
-. customFetch에서 200외에는 error를 reject하므로 customFetch사용하는 프로그램은 try catch로 200외의 오류 catch
-  ManageVenueAgGrid.vue에는 q-page가 중복으로 정의되어 있음(이미 Parent에 정의되어 있음).
-  정의가 없으면 extraneous non-emits event listeners (updateStatus) were passed to component but could not be automatically inherited because component renders fragment or text root nodes. 경고 발생
-  (원인 파악 중)
+  - login, logout, register는 fetch 사용 
+  - 그외는 customFetch사용 (header에 access token추가 등 공통루틴, access token만료시 재발급 요청 후 재 수행 )
+    customFetch에서 200외에는 error를 reject하므로 customFetch를 사용하는 프로그램은 try catch로 200외의 오류 catch
+    ManageVenueAgGrid.vue에는 q-page가 중복으로 정의되어 있음(이미 Parent에 정의되어 있음).
+    정의가 없으면 extraneous non-emits event listeners (updateStatus) were passed to component but could not be automatically inherited because component renders fragment or text root nodes. 경고 발생
+    (원인 파악 중)

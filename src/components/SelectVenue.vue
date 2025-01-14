@@ -57,10 +57,10 @@ const fetchVenues = async () => {
     const response = await customFetch(APIs.GET_ALL_VENUES, {
       method: 'GET',
     })
-    venueArray.value = response // 데이터 설정
+    venueArray.value = await response.json()
   } catch (error) {
-    handleError(error) // 에러 처리
-    return // 함수 종료
+    handleError(error)
+    return
   }
 }
 

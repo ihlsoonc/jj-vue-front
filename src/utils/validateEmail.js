@@ -30,8 +30,8 @@ export const validateEmail = async (email, telno) => {
           email: email,
         }),
       })
-
-      const emailCount = response.email_count // 서버 응답에서 이메일 카운트 추출
+      const responseData = await response.json()
+      const emailCount = responseData.email_count // 서버 응답에서 이메일 카운트 추출
       if (emailCount > 0) {
         return {
           isExisting: true,
@@ -42,7 +42,8 @@ export const validateEmail = async (email, telno) => {
         isExisting: false,
         message: '사용 가능한 이메일입니다.',
       }
-    } catch {
+    } catch (error) {
+      console.error('email dup check error:', error)
       return {
         isExisting: false,
         message: '이메일 확인 중 오류가 발생했습니다. ',

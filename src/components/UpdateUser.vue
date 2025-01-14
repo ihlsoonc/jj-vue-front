@@ -118,7 +118,7 @@ const handleSearch = async () => {
         queryType: 'telno',
       }),
     })
-    userData.value = response
+    userData.value = await response.json()
     passwordMsg.value = ''
     updateMode.value = true
     message.value = '사용자 정보가 조회되었습니다.'
@@ -141,7 +141,8 @@ const handleUpdate = async () => {
         ...userData.value,
       }),
     })
-    message.value = response.message
+    const responseData = await response.json()
+    message.value = await responseData.message // 서버 응답 메시지 설정
   } catch (error) {
     handleError(error)
     return

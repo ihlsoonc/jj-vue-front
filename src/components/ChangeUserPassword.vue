@@ -54,7 +54,6 @@
       <q-btn @click="changePassword" label="변경" color="primary" class="q-mt-md" />&nbsp;&nbsp;
       <q-btn @click="cancelChange" label="작업 취소" color="negative" class="q-mt-md" />
     </div>
-
     <q-banner v-if="message">
       {{ message }}
     </q-banner>
@@ -82,10 +81,10 @@ const id = ref('')
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
-const isValidTelno = ref(false)
-const isValidUser = ref(false)
+const isValidTelno = ref(false) //전화번호 유효상태
+const isValidUser = ref(false) //사용자 유효 상태(비밀번호 검증완료)
+const codeInputMode = ref(false) //코드 입력모드 (인증코드가 전송된 후)
 const userData = ref({ telno: '', authNumber: '' })
-const codeInputMode = ref(false)
 const message = ref('')
 
 // 전화번호 인증 요청
@@ -105,8 +104,8 @@ const handleTelnoCheck = async () => {
       method: 'POST',
       body: JSON.stringify(userData.value),
     })
-
-    message.value = response.message
+    const responseData = await response.json()
+    message.value = await responseData.message // 서버 응답 메시지 설정
     codeInputMode.value = true
   } catch (error) {
     handleError(error)
@@ -121,14 +120,12 @@ const checkAuthNumber = async () => {
       method: 'POST',
       body: JSON.stringify(userData.value), // JSON으로 직렬화
     })
-
-    // 성공 상태 처리
-    message.value = response.message // 서버 응답 메시지 설정
-    isValidTelno.value = true // 전화번호 유효 상태 업데이트
-    codeInputMode.value = false // 코드 입력 모드 비활성화
-    userData.value.authNumber = '' // 인증 번호 초기화
+    const responseData = await response.json()
+    message.value = await responseData.message // 서버 응답 메시지 설정
+    isValidTelno.value = true
+    codeInputMode.value = false
+    userData.value.authNumber = ''
   } catch (error) {
-    // 에러 처리
     handleError(error) // 공통 에러 처리 호출
     message.value = error.data?.message || '알 수 없는 오류가 발생했습니다.' // 에러 메시지 설정
   }
@@ -201,6 +198,7 @@ const changePassword = async () => {
   }
 }
 
+// 오류 메시지 출력
 const handleError = (error) => {
   // 네트워크 오류
   if (error.message === '네트워크 오류 발생') {
@@ -242,7 +240,7 @@ watch(activeTab, (newTab) => {
   }
 })
 
-// 컴포넌트가 마운트될 때 실행
+// 컴포넌트가 마운트될 때 url인자에서 tab추출 후 초기 tab화면 set
 onMounted(() => {
   const tabQuery = route.query.tab
   activeTab.value = tabQuery === '2' ? 'changePassword' : 'resetPassword'

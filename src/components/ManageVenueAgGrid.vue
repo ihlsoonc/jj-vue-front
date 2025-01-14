@@ -1,6 +1,7 @@
 <template>
   <q-page class="common-container">
     <q-card class="q-pa-md q-mb-lg" flat bordered>
+      <!-- 경기장 정보가 없는 경우 -->
       <q-card-section>
         <q-card v-if="!venueArray || venueArray.length === 0">
           <br />
@@ -11,6 +12,7 @@
           <br />
           <br />
         </q-card>
+        <!-- 경기장 정보가 있는는 경우 -->
         <q-card v-else>
           <!-- Ag-Grid 사용 -->
           <ag-grid-vue
@@ -24,7 +26,7 @@
             @cellClicked="onCellClicked"
           ></ag-grid-vue>
         </q-card>
-        <!-- 신규 경기장 추가 -->
+        <!-- 버튼: 경기장 추가, 엑셀 저장, PDF 저장 -->
         <q-btn
           @click="openDialog('insert')"
           label="신규 경기장 추가"
@@ -40,8 +42,9 @@
         <q-btn @click="handleSaveToPdf" label="PDF로 저장" class="q-mt-md" color="secondary" />
       </q-card-section>
     </q-card>
+    <!-- 메시지 표시 -->
     <q-banner v-if="message" type="info" class="q-mt-md">{{ message }}</q-banner>
-    <!-- 다이얼로그 컴포넌트는 기존 로직 유지 -->
+    <!-- 다이얼로그 -->
     <q-dialog v-model="dialogVisible" persistent>
       <q-card style="min-width: 400px">
         <q-card-section>
@@ -89,6 +92,7 @@
             />
           </q-form>
         </q-card-section>
+        <!-- 다이얼로그 버튼: 취소, 확인 -->
         <q-card-actions align="right">
           <q-btn flat label="취소" color="negative" @click="closeDialog" />&nbsp;&nbsp;
           <q-btn flat label="확인" color="primary" @click="handleDialogSubmit" />
@@ -115,20 +119,21 @@ import { getSessionContext } from '../utils/sessionFunctions'
 import { messageCommon } from '../utils/messageCommon'
 import { navigate } from '../utils/navigate'
 
+// 라우터
 const router = useRouter()
 
 //세션 관련 변수
 const sessionContext = getSessionContext()
 
-//ag gid데이터터
+//ag gid데이터
 const gridApi = ref(null)
 
-// 입력 및 상태 관련 변수
+// 메시지 및 다이얼로그 관리 상수
 const message = ref('')
 const dialogVisible = ref(false)
 const dialogMode = ref('') // "insert", "update", "delete"
 let newFileSelected = false //새로운 upload화일 선택 여부
-let oldFileName = '' //화일size초과 등 화일upload실패시 새로선택한 화일명 대신 기존 파일이름을 유지하는 용도.
+let oldFileName = '' // 업로드 실패 시 기존 파일명 유지용 변수
 
 //경기장 데이터 배열
 const venueArray = ref([])
@@ -143,7 +148,7 @@ const venueData = ref({
   venueImageFileName: '',
 })
 
-// Ag-Grid 컬럼 정의
+// Ag-Grid 테이블 컬럼 정의
 const columnDefs = [
   { headerName: '경기장 코드', field: 'venue_cd', sortable: true, filter: true },
   { headerName: '경기장 이름', field: 'venue_name', sortable: true, filter: true },
@@ -196,7 +201,7 @@ const onGridReady = (params) => {
   params.api.sizeColumnsToFit()
 }
 
-//Dialog 타이틀
+// 다이얼로그 제목
 const dialogTitle = computed(() => {
   switch (dialogMode.value) {
     case 'insert':
@@ -257,27 +262,27 @@ const handleDialogSubmit = async () => {
     newFileSelected = false
   }
 
+  // 공통 옵션 정의
+  const options = {
+    method: 'POST',
+    body: JSON.stringify(venueData.value), // venueData를 JSON으로 직렬화
+  }
+
+  // API URL 설정
+  let apiUrl
+  if (dialogMode.value === 'insert') {
+    apiUrl = APIs.ADD_VENUE
+  } else if (dialogMode.value === 'update') {
+    apiUrl = APIs.UPDATE_VENUE
+  } else if (dialogMode.value === 'delete') {
+    apiUrl = APIs.DELETE_VENUE
+  }
+
   try {
-    // 공통 옵션 정의
-    const options = {
-      method: 'POST',
-      body: JSON.stringify(venueData.value), // venueData를 JSON으로 직렬화
-    }
-
-    // API URL 설정
-    let apiUrl
-    if (dialogMode.value === 'insert') {
-      apiUrl = APIs.ADD_VENUE
-    } else if (dialogMode.value === 'update') {
-      apiUrl = APIs.UPDATE_VENUE
-    } else if (dialogMode.value === 'delete') {
-      apiUrl = APIs.DELETE_VENUE
-    }
-
     // API 요청 실행
     const response = await customFetch(apiUrl, options)
-    const responseData = await response // 응답을 JSON으로 변환
-    message.value = responseData.message
+    const responseData = await response.json()
+    message.value = await responseData.message // 서버 응답 메시지 설정
     fetchVenues()
     closeDialog()
   } catch (error) {
@@ -293,26 +298,31 @@ const downloadFile = async (venue) => {
     message.value = '첨부화일이 없습니다.'
     return
   }
+
   try {
-    const response = await customFetch(APIs.DOWNLOAD_VENUE_IMAGE, {
+    const url = `${APIs.DOWNLOAD_VENUE_IMAGE}?fileName=${encodeURIComponent(fileName)}` // URL에 쿼리스트링 추가
+    const response = await customFetch(url, {
       method: 'GET',
-      query: {
-        fileName,
-      },
     })
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
 
     // Blob 데이터 생성
     const blob = await response.blob() // 응답 데이터를 Blob으로 변환
-    const url = window.URL.createObjectURL(blob)
+    const blobUrl = window.URL.createObjectURL(blob) // Blob URL 생성
 
     // 다운로드 링크 생성 및 트리거
     const link = document.createElement('a')
-    link.href = url
+    link.href = blobUrl
     link.setAttribute('download', fileName) // 파일 이름 설정
     document.body.appendChild(link)
     link.click()
     link.remove() // 링크 제거
-    window.URL.revokeObjectURL(url) // Blob URL 해제
+
+    // Blob URL 해제
+    window.URL.revokeObjectURL(blobUrl)
   } catch (error) {
     handleError(error) // 에러 처리
   }
@@ -334,12 +344,11 @@ const uploadFile = async () => {
   // FormData가 올바르게 구성되었는지 확인
   console.log('FormData 구성 확인:', formData.get('file'), formData.get('venueId'))
   try {
-    // 서버로 파일 업로드
-    // await customFetch(APIs.UPLOAD_MATCHINFO, {
-    //   method: 'POST',
-    //   // Content-Type 헤더는 formData 사용 시 자동으로 설정되므로 추가하지 않음
-    //   body: formData, // formData 객체
-    // })
+    await customFetch(APIs.UPLOAD_MATCHINFO, {
+      method: 'POST',
+      // Content-Type 헤더는 formData 사용 시 자동으로 설정되므로 추가하지 않음
+      body: formData, // formData 객체
+    })
 
     // 업로드 성공 시 다이얼로그 표시
     Dialog.create({
@@ -370,7 +379,6 @@ const uploadFile = async () => {
     console.error('file upload error : ', error)
   }
 }
-
 // csv로 저장하는 함수
 const handleSaveToExcel = () => {
   gridApi.value.exportDataAsCsv({
@@ -448,7 +456,7 @@ const fetchVenues = async () => {
     })
 
     // 응답 데이터 처리
-    venueArray.value = response
+    venueArray.value = await response.json()
   } catch (error) {
     handleError(error)
   }
@@ -557,22 +565,5 @@ onMounted(() => {
   justify-content: start; /* 필요에 따라 start, center, or end */
   gap: 8px; /* 버튼 사이 간격 */
   height: 100%; /* 부모 요소의 높이에 맞춤 */
-}
-.btn-edit {
-  font-size: 12px; /* 글꼴 크기 */
-  padding: 0 8px; /* 버튼 내부 여백 (상하 0, 좌우 8px) */
-  height: 30px; /* 버튼의 높이 */
-  min-width: 60px; /* 버튼의 최소 너비 */
-  background-color: #f9fbfc; /* 버튼 배경색 */
-  border: none; /* 버튼 테두리 제거 */
-  border-radius: 4px; /* 모서리를 둥글게 */
-  cursor: pointer; /* 마우스 포인터를 손가락 모양으로 변경 */
-  display: inline-flex; /* 버튼 안의 텍스트 정렬 */
-  align-items: center; /* 텍스트를 수직 가운데 정렬 */
-  justify-content: center; /* 텍스트를 수평 가운데 정렬 */
-  text-align: center; /* 텍스트 가운데 정렬 */
-  box-sizing: border-box; /* 패딩과 테두리를 포함한 크기 계산 */
-  line-height: 1; /* 텍스트 높이를 줄 높이에 맞춤 */
-  transition: background-color 0.3s ease; /* 배경색 변화 애니메이션 */
 }
 </style>

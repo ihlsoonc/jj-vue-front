@@ -1,4 +1,4 @@
-import axiosInstance from './axiosInterceptor'
+import customFetch from './customFetch'
 import { APIs } from './APIs'
 
 // 전화번호 중복 확인 및 유효성 검사를 수행하는 함수
@@ -18,20 +18,34 @@ export const validateTelno = async (telno) => {
   // 전화번호 중복 여부를 확인하는 함수
   const checkDuplicateTelno = async () => {
     try {
-      const response = await axiosInstance.post(APIs.GET_TELNO_COUNT, {
-        telno: telno,
+      // 서버로 요청
+      const response = await customFetch(APIs.GET_TELNO_COUNT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json', // JSON 형식의 요청
+        },
+        body: JSON.stringify({
+          telno: telno,
+        }),
       })
-      let telnoCount = response.data.telno_count
+
+      // 응답 처리
+      const responseData = await response.json()
+      const telnoCount = responseData.telno_count // 서버 응답에서 전화번호 카운트 추출
+
       if (telnoCount > 0) {
         return {
           success: false,
           message: '중복된 전화번호가 있습니다. 다시 입력해주세요.',
         }
       } else {
-        return { success: true, message: '사용 가능한 전화번호입니다.' }
+        return {
+          success: true,
+          message: '사용 가능한 전화번호입니다.',
+        }
       }
     } catch (error) {
-      console.error('telno dup check error :', error)
+      console.error('telno dup check error:', error)
       return {
         success: false,
         message: '전화번호 확인 중 오류가 발생했습니다.',
