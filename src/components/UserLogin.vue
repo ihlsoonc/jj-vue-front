@@ -47,8 +47,6 @@
 <script setup>
 import { ref, onMounted, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios' //로그인에서는 항상 새로운 토큰을 가져오기 위해 axiosInterceptor를 사용하지 않음
-import qs from 'qs'
 import { APIs } from '../utils/APIs'
 import { messageCommon } from '../utils/messageCommon'
 import {
@@ -82,22 +80,29 @@ const handleSubmit = async () => {
   if (!validateInput()) {
     return
   }
+  // fetch를 사용하여 POST 요청을 보내는 코드
   try {
-    const response = await axios.post(
-      APIs.LOGIN,
-      qs.stringify({
+    const response = await fetch(APIs.LOGIN, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded', // login, register는 urlencoded로 보냄
+      },
+      credentials: 'include', // 쿠키와 함께 요청
+      body: new URLSearchParams({
+        // URLSearchParams로 데이터를 urlencoded 형식으로 변환
         username: userData.value.query, // spring security용 사용자 이름 (사용자 전화번호)
         password: userData.value.password, // spring security용 비밀번호
       }),
-      {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded', // login, register는 urlencoded로 보냄
-        },
-        withCredentials: true, // 쿠키와 함께 요청
-      },
-    )
+    })
 
-    const roleInDB = response.data.role
+    if (!response.ok) {
+      const errorResponse = await response.json()
+      handleError({ response: { data: errorResponse } })
+      return
+    }
+
+    const responseData = await response.json() // 응답 데이터 처리
+    const roleInDB = responseData.role
     console.log(
       `필요한 권한은(requiredRole) : ` +
         requiredRole +
@@ -107,25 +112,25 @@ const handleSubmit = async () => {
     )
     if (requiredRole === roleInDB) {
       // 응답에서 토큰 추출, 추출시에는 소문자로 추출함
-      const newAccess = response.headers['authorization']?.replace('Bearer ', '')
+      const newAccess = response.headers.get('authorization')?.replace('Bearer ', '')
       if (newAccess) {
         saveSessionData(sessionContext, {
           authToken: newAccess,
-          telno: response.data.telno,
-          role: response.data.role,
-          username: response.data.username,
+          telno: responseData.telno,
+          role: responseData.role,
+          username: responseData.username,
         })
+        emit('update-status', {
+          isLoggedIn: true,
+          hasSelectedMatch: false,
+          username: responseData.username,
+        })
+        handleNavigate('selectVenue')
       } else {
-        message.value = '오류가 발생하였습니다. 관리자에게 문의하세요.(토큰 없음)'
+        message.value = '오류가 발생하였습니다. 관리자에게 문의하세요.(토큰 발급 오류)'
         clearSessionByContext(sessionContext)
         return
       }
-      emit('update-status', {
-        isLoggedIn: true,
-        hasSelectedMatch: false,
-        username: response.data.username,
-      })
-      handleNavigate('selectVenue')
     } else {
       message.value = `현재 시스템에 권한이 없습니다. `
       clearSessionByContext(sessionContext)
@@ -176,11 +181,16 @@ const setLoggedIn = () => {
 
 // 오류 메시지 출력
 const handleError = (error) => {
-  message.value = error.response
-    ? error.response.data.message
-    : error.request
-      ? messageCommon.ERR_NETWORK
-      : messageCommon.ERR_ETC
+  if (error.response) {
+    console.log('오류 발생 내용 :', error.response.data)
+    message.value = error.response.data.message
+  } else if (error.request) {
+    message.value = messageCommon.ERR_NETWORK
+  } else if (error.message === 'Failed to fetch') {
+    message.value = messageCommon.ERR_NETWORK
+  } else {
+    message.value = messageCommon.ERR_ETC
+  }
 }
 
 // 입력 변경 감지

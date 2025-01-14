@@ -131,7 +131,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import axiosInstance from '../utils/axiosInterceptor'
+import customFetch from '../utils/customFetch'
 import { Dialog } from 'quasar'
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
@@ -262,21 +262,31 @@ const handleDialogSubmit = async () => {
   }
 
   try {
-    let response
+    let apiUrl
+
+    // API URL 설정
     if (dialogMode.value === 'insert') {
-      response = await axiosInstance.post(APIs.ADD_VENUE, venueData.value)
+      apiUrl = APIs.ADD_VENUE
     } else if (dialogMode.value === 'update') {
-      response = await axiosInstance.post(APIs.UPDATE_VENUE, venueData.value)
+      apiUrl = APIs.UPDATE_VENUE
     } else if (dialogMode.value === 'delete') {
-      // 데이터 삭제 로직
-      response = await axiosInstance.post(APIs.DELETE_VENUE, venueData.value)
+      apiUrl = APIs.DELETE_VENUE
     }
-    message.value = response.data.message
-    fetchVenues()
-    closeDialog()
+
+    // API 요청 실행
+    const response = await customFetch(apiUrl, {
+      method: 'POST',
+      body: JSON.stringify(venueData.value), // venueData를 JSON으로 직렬화
+    })
+    // 성공 상태 처리
+    console.log('Success: Starting success block')
+    message.value = response.message // 서버 응답 메시지 설정
+    fetchVenues() // 목록 갱신
+
+    closeDialog() // 다이얼로그 닫기
   } catch (error) {
-    closeDialog()
-    handleError(error)
+    closeDialog() // 다이얼로그 닫기
+    handleError(error) // 에러 처리
   }
 }
 
@@ -288,37 +298,54 @@ const downloadFile = async (venue) => {
     return
   }
   try {
-    const response = await axiosInstance.get(APIs.DOWNLOAD_VENUE_IMAGE, {
-      params: { fileName },
-      responseType: 'blob', // 파일 데이터(이진 데이터) 응답
+    const response = await customFetch(APIs.DOWNLOAD_VENUE_IMAGE, {
+      method: 'GET',
+      query: {
+        fileName,
+      },
     })
-    const url = window.URL.createObjectURL(new Blob([response.data]))
+
+    // Blob 데이터 생성
+    const blob = await response.blob() // 응답 데이터를 Blob으로 변환
+    const url = window.URL.createObjectURL(blob)
+
+    // 다운로드 링크 생성 및 트리거
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', fileName)
+    link.setAttribute('download', fileName) // 파일 이름 설정
     document.body.appendChild(link)
     link.click()
-    link.remove()
-    window.URL.revokeObjectURL(url)
+    link.remove() // 링크 제거
+    window.URL.revokeObjectURL(url) // Blob URL 해제
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리
   }
 }
 
 // 화일 upload
 const uploadFile = async () => {
+  // FormData 객체 생성
   const formData = new FormData()
 
-  // FormData에 파일 추가 (세 번째 인수로 파일명을 지정)
-  formData.append('file', venueData.value.file, venueData.value.venueImageFileName)
+  // 파일과 추가 데이터를 FormData에 설정
+  if (venueData.value.file && venueData.value.venueImageFileName) {
+    formData.append('file', venueData.value.file, venueData.value.venueImageFileName) // 파일 추가
+  } else {
+    alert('파일 또는 파일명이 누락되었습니다.')
+    return
+  }
 
+  // FormData가 올바르게 구성되었는지 확인
+  console.log('FormData 구성 확인:', formData.get('file'), formData.get('venueId'))
   try {
     // 서버로 파일 업로드
-    await axiosInstance.post(APIs.UPLOAD_MATCHINFO, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data', // 파일 업로드에 적합한 헤더 설정
-      },
-    })
+    // await customFetch(APIs.UPLOAD_MATCHINFO, {
+    //   method: 'POST',
+    //   // Content-Type 헤더는 formData 사용 시 자동으로 설정되므로 추가하지 않음
+    //   body: formData, // formData 객체
+    // })
+
+    // 업로드 성공 시 다이얼로그 표시
     Dialog.create({
       title: '알림',
       message: `첨부화일이 업로드되었습니다.`,
@@ -329,7 +356,9 @@ const uploadFile = async () => {
       persistent: true,
     })
   } catch (error) {
-    const errorMessage = error.response.data.message
+    // 업로드 실패 시 에러 메시지 처리
+    const errorMessage = `파일 업로드에 실패했습니다. ${error.data?.message || ''}`
+
     Dialog.create({
       title: '알림',
       message: errorMessage,
@@ -339,7 +368,9 @@ const uploadFile = async () => {
       },
       persistent: true,
     })
-    venueData.value.venueImageFileName = oldFileName //오류가 발생하면 새로 선택한 파일명을 update하지 않는다.
+
+    // 파일명을 기존 값으로 복원
+    venueData.value.venueImageFileName = oldFileName
     console.error('file upload error : ', error)
   }
 }
@@ -430,10 +461,12 @@ const handleSaveToPdf = async () => {
 // 경기장 데이터 전체 가져오기
 const fetchVenues = async () => {
   try {
-    const response = await axiosInstance.get(APIs.GET_ALL_VENUES)
-    if (response.status === 200) {
-      venueArray.value = response.data
-    }
+    const response = await customFetch(APIs.GET_ALL_VENUES, {
+      method: 'GET',
+    })
+
+    // 응답 데이터 처리
+    venueArray.value = response
   } catch (error) {
     handleError(error)
   }
@@ -457,10 +490,14 @@ const onFileSelected = (event) => {
   }
 }
 
-// API 호출 후 error처리 로직
 const handleError = (error) => {
-  if (error.response?.status === 403 || error.response?.status === 401) {
-    //refresh expired인 경우 401발생
+  // 네트워크 오류
+  if (error.message === '네트워크 오류 발생') {
+    message.value = messageCommon.ERR_NETWORK
+    return
+  }
+  // 권한 오류 처리 (401 또는 403)
+  if (error.status === 403 || error.status === 401) {
     Dialog.create({
       title: '오류',
       message: '세션이 만료되었거나 권한이 없습니다. \n다시 로그인해 주세요.',
@@ -472,13 +509,11 @@ const handleError = (error) => {
     })
     navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
   } else {
-    if (error.response) {
-      console.log('오류 발생 내용 :', error.response.data)
-      message.value = error.response.data.message
-    } else if (error.request) {
-      message.value = messageCommon.ERR_NETWORK
+    // 서버에서 응답한 오류 표시
+    if (error.data) {
+      message.value = error.data.message || messageCommon.ERR_ETC // 서버 메시지 설정 없는 경우 일반 오류 메시지 설정정
     } else {
-      message.value = messageCommon.ERR_ETC
+      message.value = messageCommon.ERR_ETC // 일반 오류 메시지 설정
     }
   }
 }

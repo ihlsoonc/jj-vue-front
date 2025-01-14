@@ -34,7 +34,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import axiosInstance from '../utils/axiosInterceptor'
+import customFetch from '../utils/customFetch'
 import { navigate } from '../utils/navigate'
 import { getSessionContext, saveSessionData } from '../utils/sessionFunctions'
 import { Dialog } from 'quasar'
@@ -54,10 +54,13 @@ const message = ref('')
 // 서버에서 경기장 데이터를 가져오는 함수
 const fetchVenues = async () => {
   try {
-    const response = await axiosInstance.get(APIs.GET_ALL_VENUES)
-    venueArray.value = response.data
+    const response = await customFetch(APIs.GET_ALL_VENUES, {
+      method: 'GET',
+    })
+    venueArray.value = response // 데이터 설정
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리
+    return // 함수 종료
   }
 }
 
@@ -78,10 +81,14 @@ const handleSelectVenue = (index) => {
   navigate(router, sessionContext, 'manageVenue')
 }
 
-//axios에러 처리 루틴
 const handleError = (error) => {
-  //refresh expired인 경우 401발생
-  if (error.response?.status === 403 || error.response?.status === 401) {
+  // 네트워크 오류
+  if (error.message === '네트워크 오류 발생') {
+    message.value = messageCommon.ERR_NETWORK
+    return
+  }
+  // 권한 오류 처리 (401 또는 403)
+  if (error.status === 403 || error.status === 401) {
     Dialog.create({
       title: '오류',
       message: '세션이 만료되었거나 권한이 없습니다. \n다시 로그인해 주세요.',
@@ -91,14 +98,13 @@ const handleError = (error) => {
       },
       persistent: true,
     })
-    navigate(router, sessionContext, 'login')
+    navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
   } else {
-    if (error.response) {
-      message.value = error.response.data.message
-    } else if (error.request) {
-      message.value = messageCommon.ERR_NETWORK
+    // 서버에서 응답한 오류 표시
+    if (error.data) {
+      message.value = error.data.message || messageCommon.ERR_ETC // 서버 메시지 설정 없는 경우 일반 오류 메시지 설정정
     } else {
-      message.value = messageCommon.ERR_ETC
+      message.value = messageCommon.ERR_ETC // 일반 오류 메시지 설정
     }
   }
 }

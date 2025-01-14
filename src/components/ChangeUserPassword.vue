@@ -64,7 +64,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Dialog } from 'quasar'
-import axiosInstance from '../utils/axiosInterceptor'
+import customFetch from '../utils/customFetch'
 import { APIs } from '../utils/APIs'
 import { messageCommon } from '../utils/messageCommon'
 import { getSessionContext, fetchSessionData } from '../utils/sessionFunctions'
@@ -101,31 +101,36 @@ const handleTelnoCheck = async () => {
     return false
   }
   try {
-    const response = await axiosInstance.post(APIs.SEND_ONE_SMS, userData.value)
+    const response = await customFetch(APIs.SEND_ONE_SMS, {
+      method: 'POST',
+      body: JSON.stringify(userData.value),
+    })
 
-    if (response.status === 200) {
-      message.value = response.data.message
-      codeInputMode.value = true
-    }
+    message.value = response.message
+    codeInputMode.value = true
   } catch (error) {
-    message.value = error.response.data.message
-    codeInputMode.value = true //test에서
+    handleError(error)
+    codeInputMode.value = true // 테스트 모드 활성화
   }
 }
 
 // 인증번호 비교
 const checkAuthNumber = async () => {
   try {
-    const response = await axiosInstance.post(APIs.VERIFY_CODE, userData.value)
+    const response = await customFetch(APIs.VERIFY_CODE, {
+      method: 'POST',
+      body: JSON.stringify(userData.value), // JSON으로 직렬화
+    })
 
-    if (response.status === 200) {
-      message.value = response.data.message
-      isValidTelno.value = true
-      codeInputMode.value = false
-      userData.value.authNumber = ''
-    }
+    // 성공 상태 처리
+    message.value = response.message // 서버 응답 메시지 설정
+    isValidTelno.value = true // 전화번호 유효 상태 업데이트
+    codeInputMode.value = false // 코드 입력 모드 비활성화
+    userData.value.authNumber = '' // 인증 번호 초기화
   } catch (error) {
-    message.value = error.response.data.message
+    // 에러 처리
+    handleError(error) // 공통 에러 처리 호출
+    message.value = error.data?.message || '알 수 없는 오류가 발생했습니다.' // 에러 메시지 설정
   }
 }
 
@@ -136,18 +141,20 @@ const handleValidateUser = async () => {
     return
   }
   try {
-    const response = await axiosInstance.post(APIs.GET_USER_WITH_PASSWORD, {
-      query: id.value,
-      queryType: 'telno',
-      password: currentPassword.value,
+    await customFetch(APIs.GET_USER_WITH_PASSWORD, {
+      method: 'POST',
+      body: JSON.stringify({
+        query: id.value,
+        queryType: 'telno',
+        password: currentPassword.value,
+      }),
     })
 
-    if (response.status === 200) {
-      isValidUser.value = true
-      message.value = ''
-    }
+    // 성공 처리
+    isValidUser.value = true
+    message.value = ''
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리
   }
 }
 
@@ -169,31 +176,39 @@ const changePassword = async () => {
     message.value = '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.'
     return
   }
-
+  const paramId = isValidTelno.value ? userData.value.telno : id.value
   try {
-    const paramId = isValidTelno.value ? userData.value.telno : id.value
-    const response = await axiosInstance.post(APIs.CHANGE_USER_PASSWORD, {
-      telno: paramId,
-      password: newPassword.value,
+    await customFetch(APIs.CHANGE_USER_PASSWORD, {
+      method: 'POST',
+      body: JSON.stringify({
+        telno: paramId,
+        password: newPassword.value,
+      }),
     })
 
-    if (response.status === 200) {
-      message.value = ''
-      newPassword.value = ''
-      confirmPassword.value = ''
-      alert('비밀번호가 성공적으로 변경되었습니다.')
-    }
+    // 성공 처리
+    message.value = ''
+    newPassword.value = ''
+    confirmPassword.value = ''
+    alert('비밀번호가 성공적으로 변경되었습니다.')
+
+    // 상태 초기화
     isValidTelno.value = false
     isValidUser.value = false
   } catch (error) {
+    // 에러 처리
     handleError(error)
   }
 }
 
-// Axios 에러 처리
 const handleError = (error) => {
-  //refresh expired인 경우 401발생
-  if (error.response?.status === 403 || error.response?.status === 401) {
+  // 네트워크 오류
+  if (error.message === '네트워크 오류 발생') {
+    message.value = messageCommon.ERR_NETWORK
+    return
+  }
+  // 권한 오류 처리 (401 또는 403)
+  if (error.status === 403 || error.status === 401) {
     Dialog.create({
       title: '오류',
       message: '세션이 만료되었거나 권한이 없습니다. \n다시 로그인해 주세요.',
@@ -205,12 +220,11 @@ const handleError = (error) => {
     })
     navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
   } else {
-    if (error.response) {
-      message.value = error.response.data.message
-    } else if (error.request) {
-      message.value = messageCommon.ERR_NETWORK
+    // 서버에서 응답한 오류 표시
+    if (error.data) {
+      message.value = error.data.message || messageCommon.ERR_ETC // 서버 메시지 설정 없는 경우 일반 오류 메시지 설정정
     } else {
-      message.value = messageCommon.ERR_ETC
+      message.value = messageCommon.ERR_ETC // 일반 오류 메시지 설정
     }
   }
 }

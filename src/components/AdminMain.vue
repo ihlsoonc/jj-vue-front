@@ -69,10 +69,7 @@
 import { ref, onMounted, onBeforeMount } from 'vue'
 import { useRouter } from 'vue-router'
 import { Dialog } from 'quasar'
-import qs from 'qs'
-import axios from 'axios' //로그아웃에서는 토큰 유효성 검사 및 재발급이 필요없으므로 axiosInterceptor를 사용하지 않음
 import TreeMenuAdmin from './TreeMenuAdmin.vue' // 네비게이션 바 컴포넌트
-
 import { navigate } from '../utils/navigate' // 페이지 이동 유틸리티 함수
 import { APIs } from '../utils/APIs'
 import {
@@ -128,23 +125,29 @@ const setLoggedIn = () => {
 // 로그아웃 처리 함수
 const handleLogout = async () => {
   try {
-    const response = await axios.post(
-      APIs.LOGOUT,
-      qs.stringify({
-        username: '', // Spring Security용 사용자 이름 (전화번호, logout에서는 null로 전달)
-        password: '', // Spring Security용 비밀번호 (logout에서는 null로 전달)
-      }),
-      {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded', // 요청 데이터 형식 지정
-        },
-        withCredentials: true, // 쿠키와 함께 요청 전송
+    const response = await fetch(APIs.LOGOUT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded', // 요청 데이터 형식 지정
       },
-    )
-    console.log('logout response :', response.data)
+      body: new URLSearchParams({
+        username: '', // Spring Security용 사용자 이름 (로그아웃에서는 null로 전달)
+        password: '', // Spring Security용 비밀번호 (로그아웃에서는 null로 전달)
+      }).toString(), // `qs.stringify`와 유사한 작업 수행
+      credentials: 'include', // 쿠키와 함께 요청 전송
+    })
+
+    if (!response.ok) {
+      // HTTP 상태 코드가 200-299가 아니면 에러 처리
+      const errorResponse = await response.json()
+      console.error('logout error:', errorResponse)
+      message.value = '로그아웃 되었습니다.'
+      return
+    }
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리 함수 호출
   }
+
   clearSessionByContext(sessionContext)
   resetLoginStatus()
   Dialog.create({
@@ -167,15 +170,13 @@ const handleNavigate = async (action) => {
     navigate(router, sessionContext, action)
   }
 }
-
-//axios error처리
+// 오류 메시지 출력
 const handleError = (error) => {
-  if (error.response) {
-    message.value = error.response.data.message
-  } else if (error.request) {
+  if (error.message === 'Failed to fetch') {
     message.value = messageCommon.ERR_NETWORK
   } else {
     message.value = messageCommon.ERR_ETC
+    console.error('An error occurred:', error.message)
   }
 }
 

@@ -128,8 +128,6 @@
 </template>
 
 <script setup>
-import qs from 'qs'
-import axiosInstance from '../utils/axiosInterceptor'
 import { ref } from 'vue'
 // import { getSessionContext } from '../utils/sessionFunctions'
 import { validateNewPassword } from '../utils/validateNewPassword'
@@ -162,6 +160,7 @@ const handleValidateTelno = async () => {
   const result = await validateTelno(userData.value.telno)
   if (!result.success) {
     alert(result.message) // 검증 실패 메시지 출력
+    message.value = ''
     return
   }
 
@@ -169,14 +168,24 @@ const handleValidateTelno = async () => {
   authCodeInputMode.value = true
 
   try {
-    const response = await axiosInstance.post(APIs.SEND_ONE_SMS, {
-      ...userData.value,
+    const response = await fetch(APIs.SEND_ONE_SMS, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json', // JSON 형식의 요청 데이터
+      },
+      body: JSON.stringify(userData.value), // userData.value를 JSON으로 직렬화
     })
-    if (response.status === 200) {
-      message.value = response.data.message
+
+    if (!response.ok) {
+      const errorResponse = await response.json()
+      message.value = errorResponse.message
+      return
+    } else {
+      const responseData = await response.json() // 응답 데이터를 JSON으로 변환
+      message.value = responseData.message // 메시지 설정
     }
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리 함수 호출
   }
 }
 
@@ -194,18 +203,29 @@ const checkAuthNumber = () => {
 //입력된 인증번호를 서버에 요청하여 비교
 const compareAuthNumber = async () => {
   try {
-    const response = await axiosInstance.post(APIs.VERIFY_CODE, {
-      ...userData.value,
+    const response = await fetch(APIs.VERIFY_CODE, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json', // JSON 형식의 요청 데이터
+      },
+      body: JSON.stringify(userData.value), // userData.value를 JSON으로 직렬화
     })
-    if (response.status === 200) {
-      message.value = '인증번호가 확인되었습니다.'
-      isValidTelno.value = true
-      authCodeInputMode.value = false
-      userData.value.authNumber = ''
-      resetUserData()
+
+    if (!response.ok) {
+      // 응답 상태가 오류일 경우
+      const errorResponse = await response.json() // 에러 응답 데이터를 JSON으로 변환
+      message.value = errorResponse.message // 에러 메시지 설정
+      return // 함수 종료
+    } else {
+      // 응답 상태가 성공일 경우
+      message.value = '인증번호가 확인되었습니다.' // 성공 메시지 설정
+      isValidTelno.value = true // 유효한 전화번호로 상태 변경
+      authCodeInputMode.value = false // 인증 코드 입력 모드 비활성화
+      userData.value.authNumber = '' // 인증 번호 초기화
+      resetUserData() // 사용자 데이터 초기화
     }
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리 함수 호출
   }
 }
 
@@ -235,23 +255,28 @@ const handleSubmit = async () => {
 
   userData.value.role = role
   try {
-    const response = await axiosInstance.post(
-      APIs.REGISTER_USER,
-      qs.stringify({
-        ...userData.value,
-      }),
-      {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
+    const response = await fetch(APIs.REGISTER_USER, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded', // 요청 데이터 형식 지정
       },
-    )
-    if (response.status === 200) {
-      message.value = '사용자가 성공적으로 등록되었습니다.'
-      isValidTelno.value = false
+      body: new URLSearchParams({
+        ...userData.value, // userData.value를 URL-encoded 형식으로 변환
+      }).toString(),
+    })
+
+    if (!response.ok) {
+      // 응답 상태가 오류일 경우
+      const errorResponse = await response.json()
+      message.value = errorResponse.message // 에러 메시지 설정
+      return // 함수 종료
+    } else {
+      // 응답 상태가 성공일 경우
+      message.value = '사용자가 성공적으로 등록되었습니다.' // 성공 메시지 설정
+      isValidTelno.value = false // 전화번호 유효 상태 초기화
     }
   } catch (error) {
-    handleError(error)
+    handleError(error) // 에러 처리 함수 호출
   }
 }
 
@@ -290,14 +315,24 @@ function resetUserData() {
   }
 }
 
-// axios 에러 처리 함수
+// 오류 메시지 출력
 const handleError = (error) => {
-  message.value = error.response
-    ? error.response.data.message
-    : error.request
-      ? messageCommon.ERR_NETWORK
-      : messageCommon.ERR_ETC
+  if (error.message === 'Failed to fetch') {
+    message.value = messageCommon.ERR_NETWORK
+  } else {
+    message.value = messageCommon.ERR_ETC
+    console.error('An error occurred:', error.message)
+  }
 }
+
+// axios 에러 처리 함수
+// const handleError = (error) => {
+//   message.value = error.response
+//     ? error.response.data.message
+//     : error.request
+//       ? messageCommon.ERR_NETWORK
+//       : messageCommon.ERR_ETC
+// }
 </script>
 
 <style scoped>
