@@ -58,10 +58,8 @@
       <template #after>
         <!-- 메인 화면 콘텐츠 -->
         <q-page-container>
-          <q-page>
-            <!-- 메뉴에서 선택한 뷰를 표시 -->
-            <router-view @update-status="handleUpdateStatus" />
-          </q-page>
+          <!-- 메뉴에서 선택한 뷰를 표시 -->
+          <router-view @update-status="handleUpdateStatus" />
           <q-card-section v-if="message">
             <q-banner type="warning">{{ message }}</q-banner>
           </q-card-section>

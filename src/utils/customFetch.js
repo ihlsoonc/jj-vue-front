@@ -118,7 +118,7 @@ async function handleTokenReissue(url, options, sessionContext, headers) {
 
     if (reissueResponse.ok) {
       const newAccessToken = reissueResponse.headers.get('authorization')?.replace('Bearer ', '') // 새 토큰 추출
-
+      console.log('access token이 재발급되었습니다.')
       if (newAccessToken) {
         saveSessionData(sessionContext, { authToken: newAccessToken }) // 새 토큰 저장
         return customFetch(url, {
