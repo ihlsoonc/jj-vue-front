@@ -1,6 +1,6 @@
 <template>
   <!-- <q-page class="common-container q-pa-md"> -->
-  <q-card>
+  <q-card class="text-center">
     <h6>사용자 조회 및 수정</h6>
 
     <!-- 사용자 조회 폼 -->
@@ -31,6 +31,15 @@
           outlined
           class="q-mb-md"
         />
+        <q-select
+          v-model="userData.roleName"
+          label="사용자 타입"
+          filled
+          outlined
+          :options="roleOptions"
+          hint="사용자 타입을 선택하세요"
+          class="q-mt-md"
+        />
 
         <q-input
           v-model="userData.email"
@@ -41,12 +50,6 @@
           class="q-mb-md"
           @change="handleEmailChange"
         />
-        <!-- <q-btn
-          label="이메일 유효 확인"
-          color="primary"
-          @click="validateEmail"
-          class="q-mb-md"
-        /> -->
 
         <q-input
           v-model="userData.postcode"
@@ -74,7 +77,8 @@
           class="q-mb-md"
         />
 
-        <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button>
+        <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button
+        >&nbsp;&nbsp;
         <button type="reset" @click="handleReset">취소</button>
       </q-form>
     </q-card>
@@ -107,6 +111,12 @@ const userData = ref(null) // 조회된 사용자 정보
 const passwordMsg = ref('') // 비밀번호 관련 메시지
 const message = ref('') // 상태 메시지
 
+const roleOptions = [
+  { label: '총괄 관리자', value: 'admin' },
+  { label: '대회 운영자', value: 'adminm' },
+  { label: '일반 사용자', value: 'user' },
+]
+
 // 사용자 정보 조회
 const handleSearch = async () => {
   try {
@@ -119,6 +129,9 @@ const handleSearch = async () => {
       }),
     })
     userData.value = await response.json()
+    // role 값에 해당하는 label 설정
+    const roleOption = roleOptions.find((option) => option.value === userData.value.role)
+    userData.value.roleName = roleOption ? roleOption.label : ' '
     passwordMsg.value = ''
     updateMode.value = true
     message.value = '사용자 정보가 조회되었습니다.'
@@ -134,12 +147,17 @@ const handleUpdate = async () => {
   if (!emailValidateionResult) {
     return
   }
+  const bodyData = {
+    ...userData.value,
+    role: userData.value.roleName.value,
+  }
+
+  console.log('Sending bodyData:', bodyData)
+
   try {
     const response = await customFetch(APIs.UPDATE_USER, {
       method: 'POST',
-      body: JSON.stringify({
-        ...userData.value,
-      }),
+      body: JSON.stringify(bodyData),
     })
     const responseData = await response.json()
     message.value = await responseData.message // 서버 응답 메시지 설정

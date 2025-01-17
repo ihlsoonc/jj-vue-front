@@ -1,142 +1,150 @@
 <template>
-  <div class="common-container">
-    <h5>새로운 사용자 등록</h5>
-    <div class="input-box">
+  <q-card>
+    <q-card-section>
+      <h6 class="text-center">새로운 사용자 등록</h6>
       <!-- 전화번호 입력 -->
-      <label>
-        전화번호:
-        <input
-          type="text"
-          v-model="userData.telno"
-          class="input"
-          placeholder="전화번호를 입력하세요."
-          minlength="10"
-          maxlength="11"
-          autocomplete="tel"
-          @input="resetTelnoStatus"
-          :disabled="isValidTelno"
-        />
-      </label>
-      <button @click="handleValidateTelno" type="button" :disabled="isValidTelno">
+      <q-input
+        v-model="userData.telno"
+        label="전화번호"
+        filled
+        outlined
+        hint="전화번호를 입력하세요 (10~11자리)"
+        maxlength="11"
+        minlength="10"
+        :disable="isValidTelno"
+        @input="resetTelnoStatus"
+      />
+      <q-btn
+        @click="handleValidateTelno"
+        type="button"
+        color="primary"
+        class="q-mt-md"
+        :disable="isValidTelno"
+      >
         인증번호 발송
-      </button>
+      </q-btn>
 
       <!-- 인증번호 입력 -->
-      <div v-if="authCodeInputMode" class="rowflex-container">
-        <input
-          type="text"
+      <div v-if="authCodeInputMode" class="q-mt-md">
+        <q-input
           v-model="userData.authNumber"
-          class="input"
-          style="font-size: 20px; margin-right: 10px"
-          minlength="6"
+          label="인증번호"
+          filled
+          outlined
+          hint="6자리 인증번호를 입력하세요"
           maxlength="6"
-          placeholder="인증번호 6자리 입력"
-          @input="checkAuthNumber"
+          minlength="6"
+          @update:model-value="checkAuthNumber"
         />
-        <button @click="handleValidateTelno" type="button">재발송</button>
+        <q-btn @click="handleValidateTelno" type="button" color="primary" outline class="q-mt-sm">
+          재발송
+        </q-btn>
       </div>
+    </q-card-section>
+    <q-card-section>
       <!-- 메시지 박스 -->
-      <q-banner v-if="message" class="message-box">{{ message }}</q-banner>
+      <q-banner v-if="message" class="q-mt-md" type="warning">
+        {{ message }}
+      </q-banner>
+
       <!-- 사용자 정보 입력 -->
-      <div v-if="isValidTelno">
-        <label>
-          비밀번호:
-          <input
-            type="password"
-            v-model="userData.password"
-            class="input"
-            placeholder="영문 숫자 6자리 이상입력"
-            autocomplete="new-password"
-          />
-        </label>
-        <label>
-          비밀번호 확인:
-          <input
-            type="password"
-            v-model="userData.password2"
-            class="input"
-            placeholder="비밀번호를 다시 입력하세요.(영문 숫자 6자리 이상)"
-            autocomplete="new-password"
-          />
-        </label>
+      <div v-if="isValidTelno" class="q-mt-md">
+        <q-input
+          v-model="userData.password"
+          type="password"
+          label="비밀번호"
+          filled
+          outlined
+          hint="영문 숫자 6자리 이상 입력"
+          autocomplete="new-password"
+        />
+        <q-input
+          v-model="userData.password2"
+          type="password"
+          label="비밀번호 확인"
+          filled
+          outlined
+          hint="비밀번호를 다시 입력하세요"
+          autocomplete="new-password"
+          class="q-mt-sm"
+        />
+        <q-select
+          v-model="userData.role"
+          label="사용자 타입"
+          filled
+          outlined
+          :options="roleOptions"
+          hint="사용자 타입을 선택하세요"
+          class="q-mt-md"
+        />
 
-        <label>
-          사용자 이름:
-          <input
-            type="text"
-            v-model="userData.username"
-            class="input"
-            placeholder="이름을 입력하세요."
-            autocomplete="name"
-          />
-        </label>
-        <!-- @update:model-value="validatePassword" -->
-        <label>
-          이메일:
-          <input
-            type="email"
-            v-model="userData.email"
-            class="input"
-            placeholder="이메일을 입력하세요."
-            autocomplete="email"
-            @input="resetEmailStatus"
-          />
-        </label>
-        <!-- <q-btn @click="validateEmail" type="button"> 이메일 유효 확인 </q-btn> -->
+        <q-input
+          v-model="userData.username"
+          label="사용자 이름"
+          filled
+          outlined
+          hint="이름을 입력하세요"
+          autocomplete="name"
+          class="q-mt-sm"
+        />
+        <q-input
+          v-model="userData.email"
+          type="email"
+          label="이메일"
+          filled
+          outlined
+          hint="이메일을 입력하세요"
+          autocomplete="email"
+          class="q-mt-sm"
+        />
+        <q-input
+          v-model="userData.postcode"
+          type="number"
+          label="우편번호"
+          filled
+          outlined
+          hint="우편번호를 입력하세요 (5자리)"
+          min="10000"
+          max="99999"
+          autocomplete="postal-code"
+          class="q-mt-sm"
+        />
+        <q-input
+          v-model="userData.addr1"
+          label="주소 1"
+          filled
+          outlined
+          hint="주소를 입력하세요"
+          autocomplete="address-line1"
+          class="q-mt-sm"
+        />
+        <q-input
+          v-model="userData.addr2"
+          label="주소 2"
+          filled
+          outlined
+          hint="세부 주소를 입력하세요"
+          autocomplete="address-line2"
+          class="q-mt-sm"
+        />
 
-        <label>
-          우편번호:
-          <input
-            type="number"
-            v-model="userData.postcode"
-            class="input"
-            placeholder="우편번호를 입력하세요."
-            min="10000"
-            max="99999"
-            autocomplete="postal-code"
-          />
-        </label>
-
-        <label>
-          주소 1:
-          <input
-            type="text"
-            v-model="userData.addr1"
-            class="input"
-            placeholder="주소를 입력하세요."
-            autocomplete="address-line1"
-          />
-        </label>
-        <label>
-          주소 2:
-          <input
-            type="text"
-            v-model="userData.addr2"
-            class="input"
-            placeholder="세부 주소를 입력하세요."
-            autocomplete="address-line2"
-          />
-        </label>
-
-        <!-- 제출 버튼 -->
-        <br /><br />
-        <q-btn @click="handleSubmit" color="primary">입력 내용 제출</q-btn>&nbsp;&nbsp;
-        <q-btn @click="cancelSubmit" color="secondary">작업 취소</q-btn>
+        <!-- 제출 및 취소 버튼 -->
+        <div class="q-mt-lg">
+          <q-btn @click="handleSubmit" color="primary">입력 내용 제출</q-btn>
+          <q-btn @click="cancelSubmit" color="secondary" flat class="q-ml-sm"> 작업 취소 </q-btn>
+        </div>
       </div>
-    </div>
-  </div>
+    </q-card-section>
+  </q-card>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-// import { getSessionContext } from '../utils/sessionFunctions'
 import { validateNewPassword } from '../utils/validateNewPassword'
 import { validateEmail } from '../utils/validateEmail'
 import { validateTelno } from '../utils/validateTelno'
 import { APIs } from '../utils/APIs'
 import { messageCommon } from '../utils/messageCommon'
-// let sessionContext = getSessionContext()
-let role = 'admin'
 
 // 사용자 데이터 초기화
 const userData = ref({
@@ -151,6 +159,13 @@ const userData = ref({
   addr2: '',
   role: '',
 })
+
+// 사용자 역할 옵션 정의 (배열로 선언)
+const roleOptions = [
+  { label: '총괄 관리자', value: 'admin' },
+  { label: '대회 운영자', value: 'adminm' },
+  { label: '일반 사용자', value: 'user' },
+]
 const isValidTelno = ref(false)
 const authCodeInputMode = ref(false)
 const message = ref('')
@@ -252,22 +267,24 @@ const handleSubmit = async () => {
     alert(emailResult.message) // 검증 실패 메시지 출력
     return
   }
+  const bodyData = new URLSearchParams({
+    ...userData.value, // userData.value의 모든 값 포함
+    role: userData.value.role.value, // role 값만 roleValue로 교체
+  }).toString()
 
-  userData.value.role = role
   try {
     const response = await fetch(APIs.REGISTER_USER, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded', // 요청 데이터 형식 지정
       },
-      body: new URLSearchParams({
-        ...userData.value, // userData.value를 URL-encoded 형식으로 변환
-      }).toString(),
+      body: bodyData,
     })
 
     if (!response.ok) {
       // 응답 상태가 오류일 경우
-      const errorResponse = await response.json()
+      // const errorResponse = await response.json()
+      const errorResponse = response
       message.value = errorResponse.message // 에러 메시지 설정
       return // 함수 종료
     } else {
@@ -324,18 +341,17 @@ const handleError = (error) => {
     console.error('An error occurred:', error.message)
   }
 }
-
-// axios 에러 처리 함수
-// const handleError = (error) => {
-//   message.value = error.response
-//     ? error.response.data.message
-//     : error.request
-//       ? messageCommon.ERR_NETWORK
-//       : messageCommon.ERR_ETC
-// }
 </script>
 
 <style scoped>
+/* 화면 맨 상단에 위치하도록 여백 제거 */
+.no-padding {
+  margin: 0;
+  padding: 0;
+}
+.full-width {
+  width: 100%;
+}
 .common-container {
   padding: 20px;
 }

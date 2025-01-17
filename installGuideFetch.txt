@@ -1,60 +1,131 @@
-git remote add origin https://github.com/ihlsoonc/kpcnrm.git 
-branch Name : fetch
 
-Quasar project설치 :
 
-- node.js와 quasar설치
--	quasar설치 : npm install -g @quasar/cli
--	프로젝트 폴더 생성 : mkdir kpcnrm
--	Quasar project 생성 : 
-  .	npm init quasar (default option으로 설치)
-  .	package이름 kpcnrm
-  .	product name, description등 기술
--	프로젝트 디렉토리로 이동 : cd kpcnrm
--	필요한 모듈 설치 : 
-  .	npm install xlsx
-  .	npm install jspdf, 
-  .	npm install jspdf-autotable
-  -	npm install ag-grid-community@32.2.0 ag-grid-vue3@32.2.0(version 32.2로 설치 )
+Quasar 프로젝트 및 서버 설정 가이드
 
--	quasar.confi.js에 Dialog추가
-    framework: {
-      config: {},
-      plugins: ['Dialog'],    //Dialog 추가
-    },
+--   Git Remote 설정
 
-Server port 및 web port(개발서버)수정방법
-- 서버
-  . application.properties의 server.port=9001 수정
-  . application.yml의 아래 수정
-      webPort: 9000
-      baseUrl: "http://localhost:9001/api"
-      webBaseUrl: "http://localhost:9000"
+다음은 Git 저장소를 원격으로 추가하는 명령어
 
-- web: 아래 코드의 baseUrl수정
-  . Axiosinterceptor.js,
-  . APIs.js
+   kpcserver
+      git remote add origin https://github.com/ihlsoonc/kpcserver.git 
+      branch main
 
-- DB start:port 
-  . application.properties의 데이터 베이스 설정 부분 수정 - spring.datasource.url=jdbc:mariadb://localhost:3306/BidsData
+   kpchome
+      git remote add origin https://github.com/ihlsoonc/kpchome.git 
+      branch main
 
-Application 환경 변수
- - application.yml에 정의되어 있음.(알림톡, 이니시스, SMS , jwt유효 기간) 등
+   kpcplayer
+      git remote add origin https://github.com/ihlsoonc/kpcplayer.git 
+      branch main
 
-참고사항
-  - 회원 가입시, 전화번호(key)와 이메일은 중복을 허용하지 않음.
-  - 인증코드 전송이 필요한 경우 테스트 전화번호를 임의로 넣을 수 있도록 응답메시지에 인증코드가 같이 전송됨. 
-  - 실제 전송루틴은 주석으로 처리됨(SmsService.java).
-    // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
 
-프로그램 수행
-  - server 프로젝트 폴더에서 : mvn clean install; mvn spring-boot:run
-  - kpcnrm 프로젝트 폴더에서 : quasar dev 수행
 
-비고
-  - login, logout, register는 fetch 사용 
-  - 그외는 customFetch사용 (header에 access token추가 등 공통루틴, access token만료시 재발급 요청 후 재 수행 )
-    customFetch에서 200외에는 error를 reject하므로 customFetch를 사용하는 프로그램은 try catch로 200외의 오류 catch
-    ManageVenueAgGrid.vue에는 q-page가 중복으로 정의되어 있음(이미 Parent에 정의되어 있음).
-    정의가 없으면 extraneous non-emits event listeners (updateStatus) were passed to component but could not be automatically inherited because component renders fragment or text root nodes. 경고 발생
-    (원인 파악 중)
+
+--   Quasar 프로젝트 설치
+
+   1. Node.js 및 Quasar 설치
+      Node.js 설치
+      Quasar CLI 설치:
+      npm install -g @quasar/cli
+
+   2. 프로젝트 생성
+      2-1. 프로젝트 폴더 생성:
+        mkdir kpcnrm
+
+      2-2. Quasar 프로젝트 생성:
+        npm init quasar
+            기본 옵션으로 설치.
+            프로젝트 이름: `kpchome`, `kpcadmin`.
+            Product name, Description 등 설정.
+      2-3. 프로젝트 디렉토리로 이동:
+        cd kpchome
+        cd kpcadmin
+
+   3. 필요한 모듈 설치
+      npm install xlsx
+      npm install jspdf
+      npm install jspdf-autotable
+      npm install ag-grid-community@32.2.0 ag-grid-vue3@32.2.0
+
+   4. Quasar 설정 파일 수정
+      `quasar.conf.js`에 `Dialog` 플러그인을 추가:
+
+        framework: {
+          config: {},
+          plugins: ['Dialog'],
+        },
+
+--   서버 및 웹 포트 설정
+
+   1. 서버 설정
+      `application.properties`:
+            server.port=9001
+
+      `application.yml`:
+          baseUrl: "http://localhost:9001/api"    서버 포트
+          web-Port: 9000,3000,3001,3002           Quasar 각 프로젝트 포트
+          webBaseUrl: "http://localhost:9000"     Quasar 사용자 payment가 수행되는 port
+
+   2. Quasar 설정
+      `customFetch.js`와 `APIs.js`에서 `baseUrl`을 서버 포트에 맞게 수정.
+
+   3. 데이터베이스 설정
+      `application.properties`:
+      spring.datasource.url=jdbc:mariadb://localhost:3306/BidsData
+
+   4.애플리케이션 환경 변수
+      `application.yml`에서 환경 변수를 정의:
+        알림톡, 이니시스, SMS 설정.
+        JWT 유효 기간.
+
+--   프로그램 수행
+
+   1. 서버 실행
+      kpcserver
+      gradle run
+
+   2. Quasar 실행
+      kpchome
+      quasar dev
+
+      kpcadmin
+      quasar dev
+
+   3. quasar build후 수행하는 경우는 jwt.filter, springSecurity에 필요시 permit과 jwtfile 제외를 반영하고 
+      static resource출처를 application.properties에 등록
+   4. SpaController에도 요청 path를 index.html로 redirect하도록 정의
+
+--   참고사항
+   - 회원가입
+      전화번호(key)와 이메일은 중복 불가.
+      비밀번호:
+        등록 시: 영숫자 6자리 이상.
+        변경/재설정 시: 규칙 미적용.
+
+   - 인증코드 전송
+      테스트 전화번호를 임의로 설정 가능.
+      응답 메시지에 인증코드 포함.
+      실제 전송 루틴은 주석 처리:
+      // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
+
+--   요청 처리
+      `login`, `logout`, `register`: `fetch` 사용.
+      그 외: `customFetch` 사용.
+        `customFetch`에서 `access token` 추가.
+        `access token` 만료 시 재발급 요청 후 재시도.
+        200 외의 오류는 `reject` 처리되므로 `try-catch` 필수.
+
+**중복 정의 문제**:
+      `ManageVenueAgGrid.vue`에서 `q-page`가 중복 정의.
+      중복 정의 시 경고:
+     extraneous non-emits event listeners (updateStatus) were passed to component but could not be automatically inherited because component renders fragment or text root nodes.
+
+
+**파일 업로드**:
+      파일명 변경:
+     [^a-zA-Z0-9가-힣._-] → _
+
+      업로드 응답 예시:
+     {"newFileName":"스크린샷_2024-11-17_103252.png","message":"성공적으로 업로드되었습니다."}
+      응답 파일명을 반영할 수 있으나, 업데이트 로직 미적용.
+

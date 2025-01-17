@@ -1,11 +1,15 @@
 <template>
+  <!-- 로그인 카드 컴포넌트 -->
   <q-card class="q-pa-md">
+    <!-- 제목 섹션 -->
     <q-card-section>
       <div class="text-center">로그인</div>
     </q-card-section>
 
+    <!-- 입력 폼 섹션 -->
     <q-card-section>
       <q-form class="q-gutter-md">
+        <!-- 전화번호 입력 필드 -->
         <q-input
           v-model="userData.query"
           label="전화번호"
@@ -16,6 +20,7 @@
           minlength="11"
           @update:model-value="revalidateUser"
         />
+        <!-- 암호 입력 필드 -->
         <q-input
           v-model="userData.password"
           label="암호"
@@ -26,19 +31,27 @@
         />
       </q-form>
     </q-card-section>
-    <q-btn @click="handleSubmit" type="submit" label="로그인" color="primary" />
+
+    <!-- 로그인 버튼 -->
+    <q-btn @click="handleSubmit" type="submit" label="로그인" color="primary" />&nbsp;&nbsp;
+
+    <!-- 메시지 표시 섹션 -->
     <q-card-section v-if="message">
       <q-banner type="warning">{{ message }}</q-banner>
     </q-card-section>
 
+    <!-- 추가 액션 버튼 섹션 -->
     <q-card-actions align="around">
+      <!-- 비밀번호 찾기 버튼 -->
       <q-btn
         label="비밀번호 찾기"
         @click="handleNavigate('changePassword', 1)"
         flat
         color="standard"
       />
+      <!-- 비밀번호 변경 버튼 -->
       <q-btn label="비밀번호 변경" @click="handleNavigate('changePassword', 2)" flat />
+      <!-- 회원가입 버튼 -->
       <q-btn v-if="!isRootUser" label="회원가입" @click="handleNavigate('registerUser')" flat />
     </q-card-actions>
   </q-card>
@@ -65,7 +78,7 @@ let sessionContext = ''
 let localSessionData = ''
 
 // 입력 및 상태 관련 변수
-const requiredRole = 'admin' //현재 role이 admin인 경우에만 로그인 후 각종 메뉴 사용하도록...
+// const requiredRole = 'admin' //현재 role이 admin인 경우에만 로그인 후 각종 메뉴 사용하도록...
 const userData = ref({ query: '', password: '' })
 const isRootUser = ref(false)
 const message = ref('')
@@ -103,38 +116,27 @@ const handleSubmit = async () => {
 
     const responseData = await response.json() // 응답 데이터 처리
     const roleInDB = responseData.role
-    console.log(
-      `필요한 권한은(requiredRole) : ` +
-        requiredRole +
-        '입니다. 현재 사용자의 권한은(Role in DB) :' +
-        roleInDB +
-        '입니다.',
-    )
-    if (requiredRole === roleInDB) {
-      // 응답에서 토큰 추출, 추출시에는 소문자로 추출함
-      const newAccess = response.headers.get('authorization')?.replace('Bearer ', '')
-      if (newAccess) {
-        saveSessionData(sessionContext, {
-          authToken: newAccess,
-          telno: responseData.telno,
-          role: responseData.role,
-          username: responseData.username,
-        })
-        emit('update-status', {
-          isLoggedIn: true,
-          hasSelectedMatch: false,
-          username: responseData.username,
-        })
-        handleNavigate('selectVenue')
-      } else {
-        message.value = '오류가 발생하였습니다. 관리자에게 문의하세요.(토큰 발급 오류)'
-        clearSessionByContext(sessionContext)
-        return
-      }
+    const refresh = responseData.refreshToken
+    console.log('현재 사용자의 권한은 :' + roleInDB + '입니다.')
+    message.value = `${responseData.username}님은 로그인 상태입니다.`
+    // 응답에서 토큰 추출, 추출시에는 소문자로 추출함
+    const newAccess = response.headers.get('authorization')?.replace('Bearer ', '')
+    if (newAccess) {
+      saveSessionData(sessionContext, {
+        authToken: newAccess,
+        telno: responseData.telno,
+        role: responseData.role,
+        username: responseData.username,
+        refresh: refresh,
+      })
+      emit('update-status', {
+        isLoggedIn: true,
+        username: responseData.username,
+      })
     } else {
-      message.value = `현재 시스템에 권한이 없습니다. `
+      message.value = '오류가 발생하였습니다. 관리자에게 문의하세요.(토큰 발급 오류)'
       clearSessionByContext(sessionContext)
-      resetLoginStatus()
+      return
     }
   } catch (error) {
     handleError(error)
@@ -201,7 +203,7 @@ const revalidateUser = () => {
 //세션 데이터를 읽고 로그인 상태를 판단.
 onMounted(async () => {
   sessionContext = getSessionContext()
-  localSessionData = fetchSessionData(sessionContext, ['authToken', 'telno', 'username', 'venueCd'])
+  localSessionData = fetchSessionData(sessionContext, ['authToken', 'telno', 'username'])
   if (localSessionData.telno) {
     userData.value.query = localSessionData.telno
     userData.value.password = ''

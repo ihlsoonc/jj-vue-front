@@ -35,8 +35,12 @@ export default defineConfig((/* ctx */) => {
       target: {
         browser: ['es2022', 'firefox115', 'chrome115', 'safari14'],
         node: 'node20',
-      },
 
+        // Public path of your app. default '/'
+        publicPath: '/kpchome/',
+        // Build dist
+        distDir: './anypath',
+      },
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       // vueRouterBase,
       // vueDevtools,
@@ -187,7 +191,7 @@ export default defineConfig((/* ctx */) => {
       builder: {
         // https://www.electron.build/configuration/configuration
 
-        appId: 'kpcnrm',
+        appId: 'kpchome',
       },
     },
 

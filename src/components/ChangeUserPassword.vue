@@ -198,7 +198,7 @@ const changePassword = async () => {
   }
 }
 
-// 오류 메시지 출력
+// 오류 메시지 출력 : customFetch의 오류 형식에 따라 처리
 const handleError = (error) => {
   // 네트워크 오류
   if (error.message === '네트워크 오류 발생') {
