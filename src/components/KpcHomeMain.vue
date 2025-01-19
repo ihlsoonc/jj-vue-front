@@ -47,7 +47,7 @@
       <!-- 트리메뉴 컴포넌트 -->
       <template #before>
         <div class="full-height-tree" v-show="showTreeMenu">
-          <TreeMenu
+          <KpcHomeTreeMenu
             :isLoggedIn="isLoggedIn"
             @link-action="handleNavigate"
             @menu-action="handleGotoProject"
@@ -72,7 +72,7 @@
 import { ref, onMounted, onBeforeMount } from 'vue'
 import { useRouter } from 'vue-router'
 import { Dialog } from 'quasar'
-import TreeMenu from './TreeMenu.vue' // 사이드 메뉴 컴포넌트
+import KpcHomeTreeMenu from './KpcHomeTreeMenu.vue' // 사이드 메뉴 컴포넌트
 import { navigate } from '../utils/navigate' // 페이지 이동 유틸리티 함수
 import { APIs } from '../utils/APIs'
 import {
@@ -133,21 +133,9 @@ const handleNavigate = async (action) => {
 }
 
 const handleGotoProject = async (action) => {
-  localSessionData = fetchSessionData(sessionContext, ['authToken', 'username', 'refresh'])
-  const authToken = localSessionData.authToken
-  const refresh = localSessionData.refresh
   const baseUrl = getBaseUrl(action)
 
-  if (!authToken) {
-    console.log('Access 토큰 정보가 없습니다. 다시 로그인하세요.')
-  }
-  if (!refresh) {
-    console.log('Refresh 토큰 정보가 없습니다. 다시 로그인하세요.')
-  }
-
   try {
-    // const url = `${baseUrl}/?authToken=${encodeURIComponent(authToken)}&refresh=${encodeURIComponent(refresh)}`
-    // console.log('----- home url to go :', url)
     window.location.href = baseUrl
   } catch (error) {
     console.error('Error generating URL:', error.message)
@@ -156,14 +144,13 @@ const handleGotoProject = async (action) => {
 
 // action에 따라 baseUrl 설정
 const getBaseUrl = (action) => {
-  //localhost:9000/kpchome/index.html#/
   switch (action) {
-    case 'playerMenu':
-      return 'http://localhost:9001/kpcplayer/'
-    case 'trainingMenu':
-      return 'http://localhost:9001/kpctraining/'
-    case 'operationMenu':
-      return 'http://localhost:9001/kpcoperation/'
+    case 'project-kpcPlayer':
+      return 'http://localhost:9001/kpcplayer'
+    case 'project-kpcTraining':
+      return 'http://localhost:9001/kpctraining'
+    case 'project-kpcOperation':
+      return 'http://localhost:9001/kpcoperation'
     default:
       throw new Error(`Unknown menu action for baseUrl: ${action}`)
   }

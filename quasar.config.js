@@ -39,7 +39,7 @@ export default defineConfig((/* ctx */) => {
         // Public path of your app. default '/'
         publicPath: '/kpchome/',
         // Build dist
-        distDir: './anypath',
+        distDir: '/kpchome/',
       },
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       // vueRouterBase,

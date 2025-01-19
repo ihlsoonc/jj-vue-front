@@ -39,9 +39,9 @@ const menuTree = ref([
     id: 'menuNavigation',
     label: '메뉴 이동',
     children: [
-      { id: 'playerMenu', label: '국가대표관리시스템', disabled: !props.isLoggedIn },
-      { id: 'trainingMenu', label: '선수육성관리시스템', disabled: !props.isLoggedIn },
-      { id: 'operationMenu', label: '장애인체육단체운영관리시스템', disabled: false },
+      { id: 'project-kpcPlayer', label: '국가대표관리시스템', disabled: !props.isLoggedIn },
+      { id: 'project-kpcTraining', label: '선수육성관리시스템', disabled: !props.isLoggedIn },
+      { id: 'project-kpcOperation', label: '장애인체육단체운영관리시스템', disabled: false },
     ],
   },
   {
@@ -107,8 +107,8 @@ const handleTreeClick = (selectedNode) => {
     }
   } else {
     // 하위 노드가 없는 경우
-    if (nodeId.endsWith('Menu')) {
-      // nodeId가 "Menu"로 끝날 경우 handleGotoProject 실행
+    if (nodeId.startsWith('project-')) {
+      // nodeId가 "project-"로 시작하면 handleGotoProject 실행
       handleGotoProject(nodeId)
     } else {
       // 일반 노드 클릭 시 handleClickAction 실행
@@ -132,7 +132,6 @@ const handleGotoProject = async (action) => {
   if (isUnmounted.value) {
     return // 언마운트 상태 확인
   }
-  console.log('--- 메뉴 이동 ', action)
   emit('menu-action', action)
 }
 
