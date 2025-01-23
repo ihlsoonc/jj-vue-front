@@ -1,12 +1,12 @@
-import customFetch from '../utils/customFetch'
-import { APIs } from '../utils/APIs'
+import { customFetch } from '../utils/customFetch'
+import { APIs } from '../utils/kpclogin/APIs'
 
 // 이메일 중복 확인 및 유효성 검사를 수행하는 함수
 export const validateEmail = async (email, telno) => {
   // 이메일 패턴을 정의
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-  // 이메일 형식이 올바른지 확인하는 함수
+  // 이메일 형식 확인
   const validateEmailPattern = () => {
     if (!emailPattern.test(email)) {
       return {
@@ -17,14 +17,11 @@ export const validateEmail = async (email, telno) => {
     return { isValid: true, message: '' }
   }
 
-  // 이메일 중복 여부를 확인하는 함수
+  // 이메일 중복 여부를 확인
   const checkDuplicateEmail = async () => {
     try {
       const response = await customFetch(APIs.GET_EMAIL_COUNT, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json', // JSON 형식의 요청
-        },
         body: JSON.stringify({
           telno: telno,
           email: email,
@@ -45,11 +42,12 @@ export const validateEmail = async (email, telno) => {
     } catch (error) {
       console.error('email dup check error:', error)
       return {
-        isExisting: false,
-        message: '이메일 확인 중 오류가 발생했습니다. ',
+        isExisting: true,
+        message: '이메일 확인 중 오류가 발생했습니다.(서버 오류) ',
       }
     }
   }
+
   // 이메일 형식 검사를 실행
   const emailValidationResult = validateEmailPattern()
   if (!emailValidationResult.isValid) {

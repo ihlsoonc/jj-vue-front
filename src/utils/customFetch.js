@@ -1,20 +1,10 @@
-/**
- * Fetch API를 사용하여 Axios와 같은 요청/응답 인터셉터 기능을 구현
- * - 요청 시 액세스 토큰을 자동으로 헤더에 추가
- * - 401 응답 상태 코드 처리 및 토큰 재발급 로직 포함
- * - 네트워크 오류와 기타 상태 코드에 대한 에러 처리
- * - fetch결과가 200이 아닌 경우 promise.error를 reject하므로
- *    customFech를 사용하는 프로그램은 customFetch에서 catch에서 200이외의 처리함.
- */
-
 import {
   getSessionContext,
-  fetchSessionData,
-  removeSessionData,
-  saveSessionData,
-} from '../utils/sessionFunctions'
-
-const baseURL = 'http://localhost:9001' // API 호출의 기본 URL 설정
+  getSessionData,
+  setSessionData,
+  clearSessionByContext,
+} from './sessionFunctions'
+import { APIs } from '../utils/kpclogin/APIs'
 
 /**
  * 공통 fetch 함수 구현
@@ -22,54 +12,51 @@ const baseURL = 'http://localhost:9001' // API 호출의 기본 URL 설정
  * @param {object} options - fetch 호출 옵션 (method, headers, body 등 포함)
  * @returns {Promise} - 성공 시 JSON 데이터를 반환, 실패 시 에러 객체를 반환
  */
-async function customFetch(url, options = {}) {
+export const customFetch = async (url, options = {}) => {
   const sessionContext = getSessionContext() // 세션 컨텍스트 가져오기
 
-  // 기본 헤더 설정
+  // 헤더 설정(FormData(화일 upload/download등 를 제외하고 기본 json으로)
   const headers = {
-    ...options.headers,
-    ...(!options.body || !(options.body instanceof FormData)
+    // options.headers를 그대로 사용
+    ...(options.headers || {}),
+
+    // Content-Type이 명시되지 않았고 body가 FormData가 아닌 경우 추가
+    ...((!options.headers || !options.headers['Content-Type']) &&
+    (!options.body || !(options.body instanceof FormData))
       ? { 'Content-Type': 'application/json' }
       : {}),
   }
+
   // 세션에서 액세스 토큰 가져오기
-  const accessTokenObj = fetchSessionData(sessionContext, ['authToken'])
+  const accessTokenObj = getSessionData(sessionContext, ['authToken'])
   const accessToken = accessTokenObj ? accessTokenObj.authToken : null
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}` // Authorization 헤더에 액세스 토큰 추가
   }
 
-  // 절대 경로가 아닌 경우 baseURL을 추가
-  const finalURL = url.startsWith('http') ? url : `${baseURL}${url}`
-
   try {
     // fetch API 호출
-    const response = await fetch(finalURL, {
+    const response = await fetch(url, {
       ...options,
       headers,
       credentials: 'include', // 쿠키 포함 설정
     })
 
-    // 응답이 성공적인 경우
+    // 응답이 성공적인 경우는 그대로 반환
     if (response.ok) {
       return response
     } else {
       let errorData = {}
 
       // 실패 응답 처리
-      try {
-        errorData = await response.json() // JSON 파싱 시도
-        console.log('In fetch interceptor: 오류 발생', {
-          status: response.status,
-          errorCode: errorData.errorCode,
-          message: errorData.message,
-          timestamp: errorData.timestamp,
-        })
-      } catch {
-        // JSON 파싱 실패 시 기본 오류 메시지 설정
-        errorData.message = '서버 응답이 올바르지 않습니다.'
-      }
 
+      errorData = await response.json() // JSON 파싱
+      console.log('In fetch interceptor: 오류 발생', {
+        status: response.status,
+        errorCode: errorData.errorCode,
+        message: errorData.message,
+        timestamp: errorData.timestamp,
+      })
       // 401 Unauthorized 처리
       if (response.status === 401) {
         const errorCode = errorData?.errorCode
@@ -82,12 +69,13 @@ async function customFetch(url, options = {}) {
         }
       }
 
-      // 기타 에러 반환
+      // 토큰만료 이외의 오류에는 서버의 응답을 반환
       return Promise.reject({ status: response.status, data: errorData })
     }
   } catch (error) {
-    // 네트워크 오류 처리
-    return Promise.reject({ message: '네트워크 오류 발생', details: error })
+    // fech 시도가 수행되지 오류 (네트워크 오류 처리)
+    console.log('custom fetch failed : ', error)
+    return Promise.reject({ status: 500, data: { message: 'NETWORK_ERROR' } })
   }
 }
 
@@ -99,14 +87,14 @@ async function customFetch(url, options = {}) {
  * @param {object} headers - 요청 헤더
  * @returns {Promise} - 재발급 성공 시 원래 요청 재시도, 실패 시 에러 반환
  */
-async function handleTokenReissue(url, options, sessionContext, headers) {
+export const handleTokenReissue = async (url, options, sessionContext, headers) => {
   try {
     // 기존 액세스 토큰 가져오기
-    const accessTokenObj = fetchSessionData(sessionContext, ['authToken'])
+    const accessTokenObj = getSessionData(sessionContext, ['authToken'])
     const accessToken = accessTokenObj ? accessTokenObj.authToken : null
 
     // 토큰 재발급 요청
-    const reissueResponse = await fetch(`${baseURL}/reissue-access-token`, {
+    const reissueResponse = await fetch(APIs.REISSUE_TOKEN, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -118,9 +106,9 @@ async function handleTokenReissue(url, options, sessionContext, headers) {
 
     if (reissueResponse.ok) {
       const newAccessToken = reissueResponse.headers.get('authorization')?.replace('Bearer ', '') // 새 토큰 추출
-      console.log('access token이 재발급되었습니다.')
+      console.log('access token이 만료되어 재발급되었습니다.')
       if (newAccessToken) {
-        saveSessionData(sessionContext, { authToken: newAccessToken }) // 새 토큰 저장
+        setSessionData(sessionContext, { authToken: newAccessToken }) // 새 토큰 저장
         return customFetch(url, {
           ...options,
           headers: {
@@ -129,27 +117,26 @@ async function handleTokenReissue(url, options, sessionContext, headers) {
           },
         }) // 원래 요청 재시도
       }
+    } else {
+      if (reissueResponse.errorCode === 'REFRESH_INVALID') {
+        //refresh 만료로 재발급 실표
+        removeSessionAndLog(sessionContext, '토큰 재발급 실패')
+        return Promise.reject({ status: 401, data: { message: 'REFRESH_INVALID' } })
+      } else {
+        //기타 이유로 재발급 실패
+        removeSessionAndLog(sessionContext, '토큰 재발급 실패')
+        return Promise.reject({ status: 401, data: { message: 'REFRESH_INVALID' } })
+      }
     }
-
-    // 재발급 실패 시 처리
-    removeSessionAndLog(sessionContext, '토큰 재발급 실패')
-    return Promise.reject({ status: 401, data: { message: '토큰 재발급 실패' } })
   } catch (error) {
-    // 재발급 중 오류 처리
+    // 재발급 시도 실패
     console.error('In fetch interceptor: 토큰 재발급 중 오류 발생', error)
     removeSessionAndLog(sessionContext, '토큰 재발급 중 오류')
-    return Promise.reject({ message: '토큰 재발급 중 오류 발생', details: error })
+    return Promise.reject({ status: 401, data: { message: 'REFRESH_INVALID' } })
   }
 }
 
-/**
- * 세션 삭제 및 로그 출력
- * @param {object} sessionContext - 세션 컨텍스트
- * @param {string} reason - 로그에 출력할 이유
- */
-function removeSessionAndLog(sessionContext, reason) {
-  console.log(`In fetch interceptor: ${reason}`)
-  removeSessionData(sessionContext, ['authToken', 'username']) // 세션 데이터 삭제
+export const removeSessionAndLog = (sessionContext, reason) => {
+  console.log(`In fetch interceptor removing session data for : ${reason}`)
+  clearSessionByContext(sessionContext) // 세션 데이터 삭제
 }
-
-export default customFetch

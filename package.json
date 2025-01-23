@@ -2,7 +2,7 @@
   "name": "kpcnrm",
   "version": "0.0.1",
   "description": "Player application, selection and training system for national team",
-  "productName": "KPC 홈",
+  "productName": "KPC 시스템 로그인",
   "author": "ihlsoonc <ihlsoonc@gmail.com>",
   "type": "module",
   "private": true,

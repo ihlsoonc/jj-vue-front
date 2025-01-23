@@ -1,0 +1,119 @@
+
+
+#### Git Remote 설정
+- kpcserver(업무서버), kpcloginserver(로그인서버),kpcmain(quasar프로젝트)  
+  - 원격 저장소 추가: `git remote add origin https://github.com/ihlsoonc/xxxxxxxxx.git`
+  - 브랜치: `main`
+
+#### 서버 및 웹 설정
+
+서버의 포트 설정 
+
+  - `application.properties`:
+    properties
+    server.port=9001
+    spring.datasource.url=jdbc:mariadb://localhost:3306/BidsData
+    
+  - `application.yml`:
+    yaml
+    baseUrl: "http://localhost:9001/api"   # 서버 포트
+    web-Port: 9000, 3000, 등등              # Quasar 프로젝트 포트 들, 필요하지 않으면 주석 처리 
+
+    
+- 업무별 설정(정적리소스 폴더 및 filter, forward)
+  - `application.properties`에 경로 추가.      : Static resource 에 업무 폴더 확인 및 수정 
+                                              : Mybatis mapper-location확인
+  - `springSecurity`                          : permitAll() 확인 및 수정
+  - `jwtFilter`                               : shouldNotFilter 확인 및  수정.
+  - `MybatisConfig.java`                      : mapper경로 확인인
+
+- 서버 환경 변수
+  - `application.yml`에서 알림토크, SMS 설정 및 JWT 유효 기간 정의. 수행되는 sql과 paramter 로깅여부를 설정
+
+- access 테이블의 속성 정의시 주의사항
+  ALTER TABLE access CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; 
+
+quasar 포트 설정 
+    `customFetch.js`와 `APIs.js`에서 `baseUrl`을 서버 포트에 맞게 수정.
+
+#### 프로그램 수행
+
+- 서버 실행
+  kpcserver, kpcloginserver를 각각 gradle로 수행
+
+- Quasar build/copy
+  buildcopy.ps1으로 build하고 서버에 copy
+
+#### 참고사항
+
+- 회원가입
+  - 전화번호와 이메일은 중복 불가.
+  - 비밀번호:
+    - 등록 시: 영숫자 6자리 이상.
+    - 변경/재설정 시: 규칙 적용하지 않음.
+
+- 인증코드 전송
+  - 테스트로 임의 11자리 전화번호 설정 가능.
+  - 응답 메시지에 인증코드 포함.
+  - 실제 전송 루팅은 주석 으로 처리됨:
+    java
+    // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
+    
+
+- API 요청 처리
+  . login,logout,registeruser는 urlencoded로 나머지는 json으로 송신 
+  . 공통 `customFetch` 사용. 
+    - `access token` 변경 시 재발급 요청 후 재시도.
+    - 200 외 오류는 `reject` 되므로 `try-catch`로 작성하면 됨
+  . 에러메시지는 공통 'customFetchErrorHandler'사용
+
+- 중복 정의 문제
+  - `ManageVenueAgGrid.vue`에서 `q-page` 중복 정의 시 경고 발생:
+    extraneous non-emits event listeners (updateStatus) were passed to component
+    
+- 파일 업로드
+  - 파일명 변경 규칙: `[^a-zA-Z0-9가-히._-] → _`
+  - 업로드 응답 예시:
+    json
+    {
+      "newFileName": "스크린샷_2024-11-17_103252.png",
+      "message": "성공적으로 업로드되었습니다."
+    }
+    
+  - 응답 파일명에 따라 업데이트 로직은 미적용
+
+
+#### Quasar 프로젝트 설치
+
+- Node.js 및 Quasar 설치
+  - Node.js 설치
+  - Quasar CLI 설치: `npm install -g @quasar/cli`
+
+- 프로젝트 생성
+  - 프로젝트 폴더 생성: `mkdir kpclogin`
+  - Quasar 프로젝트 생성: `npm init quasar`
+    - 기본 옵션으로 설치.
+    - 프로젝트 이름 설정: `kpclogin`
+    - Product name, Description 설정.
+  - 프로젝트 디렉토리 이동:
+    cd kpclogin
+    cd kpcnrm 등
+    
+
+- 필요 모듈 설치
+
+  엘셀저장 : npm install xlsx
+  pdf저장 : npm install jspdf
+  pdf저장 : npm install jspdf-autotable
+  aggrid 저장 : npm install ag-grid-community@32.2.0 ag-grid-vue3@32.2.0
+
+- Quasar 설정 파일 수정
+  - `quasar.conf.js`에 `Dialog` 플래그인 추가:
+    javascript
+    framework: {
+      config: {},
+      plugins: ['Dialog'],
+    },
+    
+-오류 : 다운로드,업로드 화일
+업무이동시 토큰이 널로(시간차)?

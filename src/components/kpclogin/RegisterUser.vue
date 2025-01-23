@@ -130,7 +130,7 @@
 
         <!-- 제출 및 취소 버튼 -->
         <div class="q-mt-lg">
-          <q-btn @click="handleSubmit" color="primary">입력 내용 제출</q-btn>
+          <q-btn @click="handleUpdateSubmit" color="primary">입력 내용 제출</q-btn>
           <q-btn @click="cancelSubmit" color="secondary" flat class="q-ml-sm"> 작업 취소 </q-btn>
         </div>
       </div>
@@ -140,11 +140,16 @@
 
 <script setup>
 import { ref } from 'vue'
-import { validateNewPassword } from '../utils/validateNewPassword'
-import { validateEmail } from '../utils/validateEmail'
-import { validateTelno } from '../utils/validateTelno'
-import { APIs } from '../utils/APIs'
-import { messageCommon } from '../utils/messageCommon'
+
+//프로젝트별 모듈
+import { APIs } from '../../utils/kpclogin/APIs'
+
+//공통모듈
+import { customFetch } from '../../utils/customFetch'
+import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
+import { validateNewPassword } from '../../utils/validateNewPassword'
+import { validateEmail } from '../../utils//validateEmail'
+import { validateTelno } from '../../utils/validateTelno'
 
 // 사용자 데이터 초기화
 const userData = ref({
@@ -183,24 +188,18 @@ const handleValidateTelno = async () => {
   authCodeInputMode.value = true
 
   try {
-    const response = await fetch(APIs.SEND_ONE_SMS, {
+    // SMS 전송 API 호출
+    const response = await customFetch(APIs.SEND_ONE_SMS, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json', // JSON 형식의 요청 데이터
-      },
       body: JSON.stringify(userData.value), // userData.value를 JSON으로 직렬화
     })
 
-    if (!response.ok) {
-      const errorResponse = await response.json()
-      message.value = errorResponse.message
-      return
-    } else {
-      const responseData = await response.json() // 응답 데이터를 JSON으로 변환
-      message.value = responseData.message // 메시지 설정
-    }
+    // 응답 처리
+    const responseData = await response.json()
+    message.value = responseData.message // 성공 메시지 설정
   } catch (error) {
-    handleError(error) // 에러 처리 함수 호출
+    customFetchErrorHandler(error, message) // 에러 처리 함수 호출
+    return
   }
 }
 
@@ -218,29 +217,21 @@ const checkAuthNumber = () => {
 //입력된 인증번호를 서버에 요청하여 비교
 const compareAuthNumber = async () => {
   try {
-    const response = await fetch(APIs.VERIFY_CODE, {
+    // VERIFY_CODE API 호출
+    await customFetch(APIs.VERIFY_CODE, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json', // JSON 형식의 요청 데이터
-      },
       body: JSON.stringify(userData.value), // userData.value를 JSON으로 직렬화
     })
 
-    if (!response.ok) {
-      // 응답 상태가 오류일 경우
-      const errorResponse = await response.json() // 에러 응답 데이터를 JSON으로 변환
-      message.value = errorResponse.message // 에러 메시지 설정
-      return // 함수 종료
-    } else {
-      // 응답 상태가 성공일 경우
-      message.value = '인증번호가 확인되었습니다.' // 성공 메시지 설정
-      isValidTelno.value = true // 유효한 전화번호로 상태 변경
-      authCodeInputMode.value = false // 인증 코드 입력 모드 비활성화
-      userData.value.authNumber = '' // 인증 번호 초기화
-      resetUserData() // 사용자 데이터 초기화
-    }
+    // 응답 상태가 성공일 경우
+    message.value = '인증번호가 확인되었습니다. 사용자 정보를 입력하세요.' // 성공 메시지 설정
+    isValidTelno.value = true // 유효한 전화번호로 상태 변경
+    authCodeInputMode.value = false // 인증 코드 입력 모드 비활성화
+    userData.value.authNumber = '' // 인증 번호 초기화
+    resetUserData() // 사용자 데이터 초기화
   } catch (error) {
-    handleError(error) // 에러 처리 함수 호출
+    customFetchErrorHandler(error, message) // 에러 처리 함수 호출
+    return
   }
 }
 
@@ -250,8 +241,8 @@ const cancelSubmit = async () => {
   message.value = ''
 }
 
-// 제출 함수
-const handleSubmit = async () => {
+// 사둉자 등록 정보 제출 함수
+const handleUpdateSubmit = async () => {
   if (!validateInput()) return
 
   // 비밀번호 검증
@@ -267,33 +258,28 @@ const handleSubmit = async () => {
     alert(emailResult.message) // 검증 실패 메시지 출력
     return
   }
+
+  // 전송 데이터 구성
   const bodyData = new URLSearchParams({
     ...userData.value, // userData.value의 모든 값 포함
     role: userData.value.role.value, // role 값만 roleValue로 교체
   }).toString()
 
+  // REGISTER_USER API 호출
   try {
-    const response = await fetch(APIs.REGISTER_USER, {
+    await customFetch(APIs.REGISTER_USER, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded', // 요청 데이터 형식 지정
       },
-      body: bodyData,
+      body: bodyData, // URL-encoded 데이터 전송
     })
-
-    if (!response.ok) {
-      // 응답 상태가 오류일 경우
-      // const errorResponse = await response.json()
-      const errorResponse = response
-      message.value = errorResponse.message // 에러 메시지 설정
-      return // 함수 종료
-    } else {
-      // 응답 상태가 성공일 경우
-      message.value = '사용자가 성공적으로 등록되었습니다.' // 성공 메시지 설정
-      isValidTelno.value = false // 전화번호 유효 상태 초기화
-    }
+    // 응답 상태가 성공일 경우
+    message.value = '사용자가 성공적으로 등록되었습니다.' // 성공 메시지 설정
+    isValidTelno.value = false // 전화번호 유효 상태 초기화
   } catch (error) {
-    handleError(error) // 에러 처리 함수 호출
+    customFetchErrorHandler(error, message) // 에러 처리 함수 호출
+    return
   }
 }
 
@@ -329,16 +315,6 @@ function resetUserData() {
     addr1: '',
     addr2: '',
     role: '',
-  }
-}
-
-// 오류 메시지 출력
-const handleError = (error) => {
-  if (error.message === 'Failed to fetch') {
-    message.value = messageCommon.ERR_NETWORK
-  } else {
-    message.value = messageCommon.ERR_ETC
-    console.error('An error occurred:', error.message)
   }
 }
 </script>

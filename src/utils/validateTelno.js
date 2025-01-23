@@ -1,9 +1,9 @@
-import customFetch from './customFetch'
-import { APIs } from './APIs'
+import { customFetch } from './customFetch'
+import { APIs } from './kpclogin/APIs'
 
 // 전화번호 중복 확인 및 유효성 검사를 수행하는 함수
 export const validateTelno = async (telno) => {
-  // 전화번호 형식을 확인하는 함수
+  // 전화번호 형식 확인
   const validateTelnoFormat = () => {
     const telnoPattern = /^\d{10,11}$/ // 전화번호는 10~11자리 숫자
     if (!telnoPattern.test(telno)) {
@@ -15,15 +15,12 @@ export const validateTelno = async (telno) => {
     return { success: true, message: '' }
   }
 
-  // 전화번호 중복 여부를 확인하는 함수
+  // 전화번호 중복 여부를 확인
   const checkDuplicateTelno = async () => {
     try {
       // 서버로 요청
       const response = await customFetch(APIs.GET_TELNO_COUNT, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json', // JSON 형식의 요청
-        },
         body: JSON.stringify({
           telno: telno,
         }),
@@ -48,7 +45,7 @@ export const validateTelno = async (telno) => {
       console.error('telno dup check error:', error)
       return {
         success: false,
-        message: '전화번호 확인 중 오류가 발생했습니다.',
+        message: '전화번호 확인 중 오류가 발생했습니다.(서버 연결 오류)',
       }
     }
   }

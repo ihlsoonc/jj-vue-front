@@ -22,27 +22,32 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['link-action', 'menu-action'])
+const emit = defineEmits(['link-action'])
+
+// 항상 활성화할 노드 ID 목록
+const enabledAlwaysNodeids = ['registerUser']
+
+// 초기에 expand되어 표시될 노드 ID 목록
+const initialExpandedNodeids = ['menuNavigation']
+
 const isUnmounted = ref(false) // 언마운트 상태를 추적
 const expandedNodes = ref([]) // 확장된 노드 상태를 관리, 기본 icon으로 tree를 expand/close할 수 있으나, 하위노드가 있는 메뉴이름 자체를 click해도 expand/close되게 관리
 
 // 컴포넌트가 unMount되었는지 확인
 onMounted(() => {
   isUnmounted.value = false // 마운트 시 초기화
+  expandedNodes.value = [...initialExpandedNodeids] //초기에 expand될 메뉴 들
 })
 
 // 메뉴 트리 데이터: 각 노드는 id, label, 하위 노드(children)로 구성
 // 로그인 상태에 따라 disabled 여부를 설정
 // id는 routes.js의 이름을 기술함.
+// 다른 서버의 업무로 이동하는 경우 "project-xxxxxx" 업무 약자를 기술.
 const menuTree = ref([
   {
     id: 'menuNavigation',
     label: '메뉴 이동',
-    children: [
-      { id: 'project-kpcPlayer', label: '국가대표관리시스템', disabled: !props.isLoggedIn },
-      { id: 'project-kpcTraining', label: '선수육성관리시스템', disabled: !props.isLoggedIn },
-      { id: 'project-kpcOperation', label: '장애인체육단체운영관리시스템', disabled: false },
-    ],
+    children: [{ id: 'project-kpcmain', label: '업무 시스템 홈', disabled: !props.isLoggedIn }],
   },
   {
     id: 'userManagement',
@@ -56,18 +61,20 @@ const menuTree = ref([
 ])
 
 // 로그인 상태 변화에 따라 메뉴 항목의 활성화 상태를 업데이트
-// 'registerUser' 메뉴는 항상 활성화됨.
 const updateMenuTree = () => {
   menuTree.value.forEach((node) => {
     if (node.children) {
       node.children.forEach((child) => {
-        // 사용자 등록 메뉴는 항상 활성화
-        if (child.id === 'registerUser') {
-          child.disabled = false
+        if (enabledAlwaysNodeids instanceof Set) {
+          child.disabled = !enabledAlwaysNodeids.has(child.id) && !props.isLoggedIn
+        } else if (Array.isArray(enabledAlwaysNodeids)) {
+          child.disabled = !enabledAlwaysNodeids.includes(child.id) && !props.isLoggedIn
         } else {
-          child.disabled = !props.isLoggedIn // 로그인 상태에 따라 disabled 설정
+          console.error('Invalid type for enabledAlwaysNodeids:', enabledAlwaysNodeids)
         }
       })
+    } else {
+      console.warn('node.children is undefined or not an array:', node.children)
     }
   })
 }
@@ -107,13 +114,7 @@ const handleTreeClick = (selectedNode) => {
     }
   } else {
     // 하위 노드가 없는 경우
-    if (nodeId.startsWith('project-')) {
-      // nodeId가 "project-"로 시작하면 handleGotoProject 실행
-      handleGotoProject(nodeId)
-    } else {
-      // 일반 노드 클릭 시 handleClickAction 실행
-      handleClickAction(nodeId)
-    }
+    handleClickAction(nodeId)
   }
 }
 
@@ -121,22 +122,13 @@ const handleTreeClick = (selectedNode) => {
 // 컴포넌트가 언마운트된 상태에서는 동작하지 않음.
 const handleClickAction = async (action) => {
   if (isUnmounted.value) {
-    console.log('컴포넌트가 언마운트되어 액션이 실행되지 않습니다.')
     return // 언마운트 상태 확인
   }
   emit('link-action', action)
 }
 
-// 선택된 프로젝트로 이동 실행
-const handleGotoProject = async (action) => {
-  if (isUnmounted.value) {
-    return // 언마운트 상태 확인
-  }
-  emit('menu-action', action)
-}
-
 // 로그인 상태 변화 감지
-// props.isLoggedIn이 변경되면 메뉴 트리 상태를 업데이트
+// props.isLoggedIn이 변경되면 메뉴 트리 enable/disable 업데이트
 watch(
   () => props.isLoggedIn,
   () => {

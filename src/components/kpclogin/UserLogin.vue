@@ -33,7 +33,7 @@
     </q-card-section>
 
     <!-- 로그인 버튼 -->
-    <q-btn @click="handleSubmit" type="submit" label="로그인" color="primary" />&nbsp;&nbsp;
+    <q-btn @click="handleLoginSubmit" type="submit" label="로그인" color="primary" />&nbsp;&nbsp;
 
     <!-- 메시지 표시 섹션 -->
     <q-card-section v-if="message">
@@ -60,15 +60,20 @@
 <script setup>
 import { ref, onMounted, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
-import { APIs } from '../utils/APIs'
-import { messageCommon } from '../utils/messageCommon'
+
+// kpc 프로젝트 공통 모듈
+import { APIs } from '../../utils/kpclogin/APIs'
+
+// 공통 모듈
+import { customFetch } from '../../utils/customFetch'
+import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
 import {
   getSessionContext,
-  fetchSessionData,
-  saveSessionData,
+  getSessionData,
+  setSessionData,
   clearSessionByContext,
-} from '../utils/sessionFunctions'
-import { navigate } from '../utils/navigate'
+} from '../../utils/sessionFunctions'
+import { navigate } from '../../utils/navigate'
 
 const router = useRouter()
 const emit = defineEmits(['update-status'])
@@ -88,59 +93,57 @@ const handleNavigate = (action, tab) => {
   navigate(router, sessionContext, action, { tab })
 }
 
-// 로그인 요청, 현재 요구되는 role(requiredRole)과 사용자 DB의 role과 비교하여 권한 체크, 권한이 있는 경우 header에서 토큰 추출하여 local에 저장
-const handleSubmit = async () => {
+// 로그인 요청, , 권한이 있는 경우 header에서 토큰 추출하여 local에 저장
+const handleLoginSubmit = async () => {
   if (!validateInput()) {
     return
   }
-  // fetch를 사용하여 POST 요청을 보내는 코드
   try {
-    const response = await fetch(APIs.LOGIN, {
+    const response = await customFetch(APIs.LOGIN, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded', // login, register는 urlencoded로 보냄
       },
-      credentials: 'include', // 쿠키와 함께 요청
       body: new URLSearchParams({
         // URLSearchParams로 데이터를 urlencoded 형식으로 변환
-        username: userData.value.query, // spring security용 사용자 이름 (사용자 전화번호)
+        username: userData.value.query, // spring security용 사용자 이름 (현재 사용자 전화번호)
         password: userData.value.password, // spring security용 비밀번호
       }),
     })
 
-    if (!response.ok) {
-      const errorResponse = await response.json()
-      handleError({ response: { data: errorResponse } })
-      return
-    }
-
+    // 응답 데이터 처리
     const responseData = await response.json() // 응답 데이터 처리
     const roleInDB = responseData.role
-    const refresh = responseData.refreshToken
     console.log('현재 사용자의 권한은 :' + roleInDB + '입니다.')
+    /////////////////////////////////////////////////////////////////////////////////////
+    // 현재 요구되는 role(requiredRole)과 사용자 DB의 role과 비교하여 필요한 경우 권한 체크 로직을 추가
+    ///////////////////////////////////////////////////////////////////////////////////
     message.value = `${responseData.username}님은 로그인 상태입니다.`
+
     // 응답에서 토큰 추출, 추출시에는 소문자로 추출함
     const newAccess = response.headers.get('authorization')?.replace('Bearer ', '')
     if (newAccess) {
-      saveSessionData(sessionContext, {
+      setSessionData(sessionContext, {
         authToken: newAccess,
         telno: responseData.telno,
         role: responseData.role,
         username: responseData.username,
-        refresh: refresh,
+        refresh: responseData.refresh,
+        userid: responseData.userid,
       })
-      emit('update-status', {
-        isLoggedIn: true,
-        username: responseData.username,
-      })
+      emitLoggedIn()
+      message.value = '로그인에 성공했습니다.'
     } else {
       message.value = '오류가 발생하였습니다. 관리자에게 문의하세요.(토큰 발급 오류)'
       clearSessionByContext(sessionContext)
+      emitLoggedOut()
       return
     }
   } catch (error) {
-    handleError(error)
-    resetLoginStatus()
+    customFetchErrorHandler(error, message)
+    clearSessionByContext(sessionContext)
+    emitLoggedOut()
+    return
   }
 }
 
@@ -162,37 +165,19 @@ const validateInput = () => {
 }
 
 // 세션 상태 초기화
-const resetLoginStatus = () => {
-  userData.value.query = localSessionData.telno
-  userData.value.password = '...'
+const emitLoggedOut = () => {
   emit('update-status', {
     isLoggedIn: false,
-    hasSelectedMatch: false,
     username: ' ',
   })
 }
 
 // 로그인 된 상태
-const setLoggedIn = () => {
+const emitLoggedIn = () => {
   emit('update-status', {
     isLoggedIn: true,
-    hasSelectedMatch: false,
     username: localSessionData.username,
   })
-}
-
-// 오류 메시지 출력
-const handleError = (error) => {
-  if (error.response) {
-    console.log('오류 발생 내용 :', error.response.data)
-    message.value = error.response.data.message
-  } else if (error.request) {
-    message.value = messageCommon.ERR_NETWORK
-  } else if (error.message === 'Failed to fetch') {
-    message.value = messageCommon.ERR_NETWORK
-  } else {
-    message.value = messageCommon.ERR_ETC
-  }
 }
 
 // 입력 변경 감지
@@ -203,20 +188,19 @@ const revalidateUser = () => {
 //세션 데이터를 읽고 로그인 상태를 판단.
 onMounted(async () => {
   sessionContext = getSessionContext()
-  localSessionData = fetchSessionData(sessionContext, ['authToken', 'telno', 'username'])
+  localSessionData = getSessionData(sessionContext, ['authToken', 'telno', 'username'])
   if (localSessionData.telno) {
     userData.value.query = localSessionData.telno
     userData.value.password = ''
     if (localSessionData.authToken) {
       message.value = `${localSessionData.username}님은 로그인 되어 있습니다.`
-      setLoggedIn()
     } else {
-      resetLoginStatus()
-      message.value = `토큰이 없습니다. 로그인 해주세요.`
+      userData.value.query = localSessionData.telno
+      userData.value.password = '...'
+      message.value = `로그인 해주세요.`
     }
   } else {
     message.value = '로그인해 주세요.'
-    resetLoginStatus()
   }
   isRootUser.value = false //모든 사용자 그룹이 회원가입 가능하도록
   // isRootUser.value = sessionContext === "admin"; // admin은 회원가입 메뉴 diable하고자 할 때

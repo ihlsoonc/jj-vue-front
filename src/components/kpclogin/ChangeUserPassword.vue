@@ -61,19 +61,21 @@
 </template>
 <script setup>
 import { ref, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { Dialog } from 'quasar'
-import customFetch from '../utils/customFetch'
-import { APIs } from '../utils/APIs'
-import { messageCommon } from '../utils/messageCommon'
-import { getSessionContext, fetchSessionData } from '../utils/sessionFunctions'
-import { navigate } from '../utils/navigate'
-const router = useRouter()
+import { useRoute } from 'vue-router'
+
+//kpclogin 공통 모듈
+import { APIs } from '../../utils/kpclogin/APIs'
+
+//공통 모듈
+import { customFetch } from '../../utils/customFetch'
+import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
+import { getSessionContext, getSessionData } from '../../utils/sessionFunctions'
+
 const route = useRoute()
 
 //세션 관련 변수
 const sessionContext = getSessionContext()
-const localSessionData = fetchSessionData(sessionContext, ['telno'])
+const localSessionData = getSessionData(sessionContext, ['telno'])
 
 // 입력 및 상태 관련 변수
 const activeTab = ref('')
@@ -108,8 +110,8 @@ const handleTelnoCheck = async () => {
     message.value = await responseData.message // 서버 응답 메시지 설정
     codeInputMode.value = true
   } catch (error) {
-    handleError(error)
-    codeInputMode.value = true // 테스트 모드 활성화
+    customFetchErrorHandler(error, message)
+    codeInputMode.value = false
   }
 }
 
@@ -120,14 +122,13 @@ const checkAuthNumber = async () => {
       method: 'POST',
       body: JSON.stringify(userData.value), // JSON으로 직렬화
     })
-    const responseData = await response.json()
-    message.value = await responseData.message // 서버 응답 메시지 설정
+    await response.json()
+    message.value = '새로운 비밀번호를 입력해 주세요'
     isValidTelno.value = true
     codeInputMode.value = false
     userData.value.authNumber = ''
   } catch (error) {
-    handleError(error) // 공통 에러 처리 호출
-    message.value = error.data?.message || '알 수 없는 오류가 발생했습니다.' // 에러 메시지 설정
+    customFetchErrorHandler(error, message)
   }
 }
 
@@ -151,7 +152,7 @@ const handleValidateUser = async () => {
     isValidUser.value = true
     message.value = ''
   } catch (error) {
-    handleError(error) // 에러 처리
+    customFetchErrorHandler(error, message) // 에러 처리
   }
 }
 
@@ -194,36 +195,7 @@ const changePassword = async () => {
     isValidUser.value = false
   } catch (error) {
     // 에러 처리
-    handleError(error)
-  }
-}
-
-// 오류 메시지 출력 : customFetch의 오류 형식에 따라 처리
-const handleError = (error) => {
-  // 네트워크 오류
-  if (error.message === '네트워크 오류 발생') {
-    message.value = messageCommon.ERR_NETWORK
-    return
-  }
-  // 권한 오류 처리 (401 또는 403)
-  if (error.status === 403 || error.status === 401) {
-    Dialog.create({
-      title: '오류',
-      message: '세션이 만료되었거나 권한이 없습니다. \n다시 로그인해 주세요.',
-      ok: {
-        label: '확인',
-        color: 'primary',
-      },
-      persistent: true,
-    })
-    navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
-  } else {
-    // 서버에서 응답한 오류 표시
-    if (error.data) {
-      message.value = error.data.message || messageCommon.ERR_ETC // 서버 메시지 설정 없는 경우 일반 오류 메시지 설정정
-    } else {
-      message.value = messageCommon.ERR_ETC // 일반 오류 메시지 설정
-    }
+    customFetchErrorHandler(error, message)
   }
 }
 

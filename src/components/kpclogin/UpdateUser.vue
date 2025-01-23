@@ -79,7 +79,7 @@
 
         <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button
         >&nbsp;&nbsp;
-        <button type="reset" @click="handleReset">취소</button>
+        <button type="reset" @click="resetSubmit">취소</button>
       </q-form>
     </q-card>
   </q-card>
@@ -89,17 +89,20 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import customFetch from '../utils/customFetch'
-import { Dialog } from 'quasar'
-import { getSessionContext, fetchSessionData } from '../utils/sessionFunctions'
-import { APIs } from '../utils/APIs'
-import { validateEmail } from '../utils/validateEmail'
-import { messageCommon } from '../utils/messageCommon'
-import { navigate } from '../utils/navigate'
+// import { Dialog } from 'quasar'
+//프로젝트별 모듈
+import { APIs } from '../../utils/kpclogin/APIs'
+
+//공통 모듈
+import { customFetch } from '../../utils/customFetch'
+import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
+import { getSessionContext, getSessionData } from '../../utils/sessionFunctions'
+import { validateEmail } from '../../utils/validateEmail'
+import { navigate } from '../../utils/navigate'
 
 // 세션 관련 변수 선언
 let sessionContext = getSessionContext()
-const localSessionData = fetchSessionData(sessionContext, ['telno'])
+const localSessionData = getSessionData(sessionContext, ['telno'])
 
 // 입력 및 상태 관련 변수
 const router = useRouter()
@@ -136,7 +139,8 @@ const handleSearch = async () => {
     updateMode.value = true
     message.value = '사용자 정보가 조회되었습니다.'
   } catch (error) {
-    handleError(error)
+    customFetchErrorHandler(error, message)
+    navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
     return
   }
 }
@@ -151,9 +155,6 @@ const handleUpdate = async () => {
     ...userData.value,
     role: userData.value.roleName.value,
   }
-
-  console.log('Sending bodyData:', bodyData)
-
   try {
     const response = await customFetch(APIs.UPDATE_USER, {
       method: 'POST',
@@ -162,7 +163,8 @@ const handleUpdate = async () => {
     const responseData = await response.json()
     message.value = await responseData.message // 서버 응답 메시지 설정
   } catch (error) {
-    handleError(error)
+    customFetchErrorHandler(error, message)
+    navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
     return
   }
 }
@@ -203,37 +205,8 @@ const validateInput = async (userData) => {
   return true
 }
 
-//오류 메시지 처리
-const handleError = (error) => {
-  // 네트워크 오류
-  if (error.message === '네트워크 오류 발생') {
-    message.value = messageCommon.ERR_NETWORK
-    return
-  }
-  // 권한 오류 처리 (401 또는 403)
-  if (error.status === 403 || error.status === 401) {
-    Dialog.create({
-      title: '오류',
-      message: '세션이 만료되었거나 권한이 없습니다. \n다시 로그인해 주세요.',
-      ok: {
-        label: '확인',
-        color: 'primary',
-      },
-      persistent: true,
-    })
-    navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
-  } else {
-    // 서버에서 응답한 오류 표시
-    if (error.data) {
-      message.value = error.data.message || messageCommon.ERR_ETC // 서버 메시지 설정 없는 경우 일반 오류 메시지 설정정
-    } else {
-      message.value = messageCommon.ERR_ETC // 일반 오류 메시지 설정
-    }
-  }
-}
-
 // flag초기화 함수
-const handleReset = () => {
+const resetSubmit = () => {
   updateMode.value = false
   message.value = ''
 }

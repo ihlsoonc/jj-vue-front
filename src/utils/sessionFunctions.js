@@ -4,7 +4,7 @@
  */
 
 // Session Context 저장 함수
-export const saveSessionContext = (context) => {
+export const setSessionContext = (context) => {
   const contextKey = 'sessionContext' // 고정된 키로 저장
   localStorage.setItem(contextKey, context)
 
@@ -24,7 +24,7 @@ export const getSessionContext = () => {
 }
 
 // context내에 특정 데이터를 저장하는 함수
-export const saveSessionData = (context, data) => {
+export const setSessionData = (context, data) => {
   Object.entries(data).forEach(([key, value]) => {
     const sessionKey = `${context}_${key}`
     localStorage.setItem(sessionKey, value)
@@ -35,7 +35,7 @@ export const saveSessionData = (context, data) => {
 }
 
 // context내의 특정 데이터를 가져오는 함수
-export const fetchSessionData = (context, keys) => {
+export const getSessionData = (context, keys) => {
   const result = {}
 
   keys.forEach((key) => {
@@ -78,7 +78,7 @@ export const clearSessionByContext = (context) => {
   Object.keys(localStorage).forEach((key) => {
     if (key.startsWith(context)) {
       localStorage.removeItem(key)
-      console.log(`context내의 데이터가 삭제되었습니다. : Key = ${key}`)
+      console.log(`context내의 모든 데이터가 삭제되었습니다. : Key = ${key}`)
     }
   })
 }
