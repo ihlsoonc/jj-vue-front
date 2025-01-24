@@ -1,11 +1,9 @@
-
-
--------- Git Remote 설정
+--------------< Git Remote 설정 >-------------------------
 - kpcloginserver(로그인서버), kpcserver(업무서버), kpclogin(quasar프로젝트), kpcmain(quasar프로젝트)  
   - 원격 저장소 추가: `git remote add origin https://github.com/ihlsoonc/xxxxxxxxx.git`
   - 브랜치: `main`
 
-------- 서버 및 웹 설정
+-------------< 서버 및 웹 설정 >-------------------------
 
 서버의 포트 설정 
 
@@ -14,35 +12,35 @@
     spring.datasource.url=jdbc:mariadb://localhost:3306/BidsData
     
   - `application.yml`:
-    web-Port: 9000, 3000, 등등              # Quasar 프로젝트 포트, 필요하지 않으면 주석 처리 
+    web-Port: 9000, 3000, 등등               # Quasar 프로젝트 포트, 필요하지 않으면 주석 처리 
 
-    
-- 업무별 설정(정적리소스 폴더 및 filter, forward)
-  - `application.properties`에 정적리소스 디렉토리 추가.      : spring.web.resources.static-locations  
-                                                            : Mybatis mapper-location확인
-  - `springSecurity`                          : permitAll() 확인 및 수정
-  - `jwtFilter`                               : shouldNotFilter 확인 및  수정.
-  - `MybatisConfig.java`                      : @Mapperscan 및 mapper경로 확인
+      
+  - 업무별 설정(정적리소스 폴더 및 filter, forward)
+    - `application.properties`에 정적리소스 디렉토리 추가.      : spring.web.resources.static-locations  
+                                                              : Mybatis mapper-location확인
+    - config/SpringSecurity.java 에서 security 셋팅에서        : permitAll() 확인
+    - common/filter/jwtFilter 에서도 위에서 permitall 한걸 동일하게 입력 : shouldNotFilter 확인.
+    - `MybatisConfig.java`                      : @Mapperscan 및 mapper경로 확인
 
-- 서버 환경 변수
-  - `application.yml`에서 알림토크, SMS 설정 및 JWT 유효 기간을 정의. 수행되는 sql과 paramter 로깅여부를 설정
+  - 서버 환경 변수
+    - `application.yml`에서 알림토크, SMS 설정 및 JWT 유효 기간을 정의. 수행되는 sql과 paramter 로깅여부를 설정
 
-- access 테이블의 속성 정의시 주의사항
-  ALTER TABLE access CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; 
 
-quasar 포트 설정 
-    `customFetch.js`와 `APIs.js`에서 `baseUrl`을 서버 포트에 맞게 수정.
 
-------- 프로그램 수행
+  - quasar에서 스프링부트 포트 설정 
+      utils/kpclogin/APIs.js`에서 `baseUrl`을 서버 포트에 맞게 수정.
+
+-------------< 프로그램 수행 >-------------------------
 
 - 서버 실행
   kpcserver, kpcloginserver를 각각 gradle로 수행
 
-- Quasar build/copy
-  kpclogin, kpcmain폴더에서 
-  buildcopy.ps1스크립트로 build하고 서버에 copy
+- Quasar build 한후 static/kpclogin에 복사
 
-------- 참고사항
+  kpclogin, kpcmain폴더에서 
+  buildcopy.ps1 스크립트로 build하고 서버에 copy
+
+-------------< 참고사항 >-------------------------
 
 - 회원가입
   - 전화번호와 이메일은 중복 불가.
@@ -53,25 +51,25 @@ quasar 포트 설정
 - 전화번호 본인 확인용 인증코드 전송
   - 테스트로 임의 11자리 전화번호를 사용할 수 있다.
   - 현재 응답 메시지에 인증코드가 포함되어 배포시 삭제한다.
-  - 현재 실제 전송 루팅은 주석 으로 처리됨:
+  - 현재 실제 SMS 전송 루틴은 주석 으로 처리됨:
     java
     // SingleMessageSentResponse smsresponse = messageService.sendOne(new SingleMessageSendingRequest(message));
-    
 
 - API 요청 처리
   . login,logout,registeruser는 urlencoded로 나머지는 json으로 송신 
-  . 공통 `customFetch` 사용. 
+  . 공통 `customFetch` 의 기본 구현되어 있는기능. 
     . `access token` 변경 시 재발급 요청 후 재시도.
-    . 200 외 오류는 `reject` 되므로 `try-catch`로 작성하면 됨
+    . 200 외 오류는 모두 try-catch 문에서 catch 로 감
+
   . 에러메시지는 공통 'customFetchErrorHandler'사용
 
 - 중복 정의 문제
-  - `ManageVenueAgGrid.vue`에서 `q-page` 중복 정의 시 경고 발생:
+  - `ManageVenueAgGrid.vue`에서 `q-page` 중복 정의 시 아래와 같은 경고가 발생함:
     extraneous non-emits event listeners (updateStatus) were passed to component
     
 - 파일 업로드
-  - 현재 화일을 업로드하면 규칙에 따라 범위밖의 값은 _로 대체하여 응답에 새로운 이름을 보내줌.
-  - 파일명 변경 규칙: `[^a-zA-Z0-9가-히._-] → _`
+  - 현재 화일을 업로드하면 규칙에 따라 범위밖의 파일명은 _로 대체하여 응답에 새로운 이름을 보내줌.
+  - 파일명 변경 규칙: [^a-zA-Z0-9가-히._-] → _
   - 업로드 응답 예시:
     json
     {
@@ -79,10 +77,59 @@ quasar 포트 설정
       "message": "성공적으로 업로드되었습니다."
     }
     
-  - 응답 파일명에 따라 업데이트 로직은 미적용
+  - 응답 파일을 보관하는 기능은 아직 미구현
+
+-------------< 테이블 createion >-------------------------
+CREATE DATABASE `kpcdata` /*!40100 DEFAULT CHARACTER SET latin1 COLLATE latin1_swedish_ci */;
+
+CREATE TABLE `access` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` varchar(36) NOT NULL,
+  `access` varchar(255) NOT NULL,
+  `username` varchar(45) NOT NULL,
+  `access_expiration` datetime NOT NULL,
+  `refresh` varchar(255) NOT NULL,
+  `refresh_expiration` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=250 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-------- Quasar 프로젝트 설치
+CREATE TABLE `refresh` (
+  `username` varchar(45) NOT NULL,
+  `refresh` varchar(255) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `expiration` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1516 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `user` (
+  `userid` varchar(30) DEFAULT NULL,
+  `password` varchar(100) NOT NULL,
+  `username` varchar(30) NOT NULL,
+  `email` varchar(45) DEFAULT NULL,
+  `telno` varchar(20) NOT NULL,
+  `postcode` varchar(5) DEFAULT NULL,
+  `addr1` varchar(45) DEFAULT NULL,
+  `addr2` varchar(45) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `usertype` varchar(1) DEFAULT 'u',
+  `id` varchar(36) NOT NULL,
+  `role` varchar(10) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `telno_UNIQUE` (`telno`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `venue_code` (
+  `venue_cd` char(3) NOT NULL,
+  `venue_name` varchar(45) DEFAULT NULL,
+  `venue_place_info` varchar(45) DEFAULT NULL,
+  `venue_general_info` varchar(45) DEFAULT NULL,
+  `venue_img_file` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`venue_cd`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+-------------< Quasar 프로젝트 설치 >-------------------------
 
 - Node.js 및 Quasar 설치
   - Node.js 설치
@@ -106,7 +153,7 @@ quasar 포트 설정
   aggrid 저장 : npm install ag-grid-community@32.2.0 ag-grid-vue3@32.2.0
 
 - Quasar 설정 파일 수정
-  - `quasar.conf.js`에 `Dialog` 플래그인 추가:
+  - `quasar.conf.js`에 `Dialog` 플러그인 추가:
     javascript
     framework: {
       config: {},
