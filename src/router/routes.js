@@ -1,6 +1,7 @@
 const routes = [
   {
     path: '/kpclogin',
+    name: 'kpclogin',
     component: () => import('components/kpclogin/KpcloginMain.vue'),
     children: [
       {

@@ -1,89 +1,89 @@
 <template>
-  <!-- <q-page class="common-container q-pa-md"> -->
-  <q-card class="text-center">
-    <h6>사용자 조회 및 수정</h6>
+  <q-page class="common-container q-pa-md">
+    <q-card class="text-center">
+      <h6>사용자 조회 및 수정</h6>
 
-    <!-- 사용자 조회 폼 -->
-    <q-form @submit.prevent="handleSearch">
-      <q-input v-model="searchQuery" label="전화번호" outlined readonly class="q-mb-md" />
-
-      <q-input
-        v-model="password"
-        label="비밀번호"
-        placeholder="비밀번호 입력"
-        type="password"
-        outlined
-        :readonly="updateMode"
-        class="q-mb-md"
-      />
-
-      <q-btn type="submit" label="조회" color="primary" class="full-width" />
-    </q-form>
-    <q-banner v-if="message" type="info">{{ message }}</q-banner>
-    <br />
-    <!-- 사용자 정보 수정 폼 -->
-    <q-card v-if="updateMode && userData" class="q-mt-lg">
-      <q-form @submit.prevent="handleUpdate">
-        <q-input
-          v-model="userData.username"
-          label="사용자 이름"
-          placeholder="사용자 이름 수정"
-          outlined
-          class="q-mb-md"
-        />
-        <q-select
-          v-model="userData.roleName"
-          label="사용자 타입"
-          filled
-          outlined
-          :options="roleOptions"
-          hint="사용자 타입을 선택하세요"
-          class="q-mt-md"
-        />
+      <!-- 사용자 조회 폼 -->
+      <q-form @submit.prevent="handleSearch">
+        <q-input v-model="searchQuery" label="전화번호" outlined readonly class="q-mb-md" />
 
         <q-input
-          v-model="userData.email"
-          label="이메일"
-          placeholder="이메일 수정"
+          v-model="password"
+          label="비밀번호"
+          placeholder="비밀번호 입력"
+          type="password"
           outlined
-          type="email"
-          class="q-mb-md"
-          @change="handleEmailChange"
-        />
-
-        <q-input
-          v-model="userData.postcode"
-          label="우편번호"
-          placeholder="우편번호 수정"
-          outlined
-          minlength="5"
-          maxlength="5"
+          :readonly="updateMode"
           class="q-mb-md"
         />
 
-        <q-input
-          v-model="userData.addr1"
-          label="주소"
-          placeholder="주소 수정"
-          outlined
-          class="q-mb-md"
-        />
-
-        <q-input
-          v-model="userData.addr2"
-          label="상세 주소"
-          placeholder="상세 주소 수정"
-          outlined
-          class="q-mb-md"
-        />
-
-        <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button
-        >&nbsp;&nbsp;
-        <button type="reset" @click="resetSubmit">취소</button>
+        <q-btn type="submit" label="조회" color="primary" class="full-width" />
       </q-form>
+      <q-banner v-if="message" type="info">{{ message }}</q-banner>
+      <br />
+      <!-- 사용자 정보 수정 폼 -->
+      <q-card v-if="updateMode && userData" class="q-mt-lg">
+        <q-form @submit.prevent="handleUpdate">
+          <q-input
+            v-model="userData.username"
+            label="사용자 이름"
+            placeholder="사용자 이름 수정"
+            outlined
+            class="q-mb-md"
+          />
+          <q-select
+            v-model="userData.roleName"
+            label="사용자 타입"
+            filled
+            outlined
+            :options="roleOptions"
+            hint="사용자 타입을 선택하세요"
+            class="q-mt-md"
+          />
+
+          <q-input
+            v-model="userData.email"
+            label="이메일"
+            placeholder="이메일 수정"
+            outlined
+            type="email"
+            class="q-mb-md"
+            @change="handleEmailChange"
+          />
+
+          <q-input
+            v-model="userData.postcode"
+            label="우편번호"
+            placeholder="우편번호 수정"
+            outlined
+            minlength="5"
+            maxlength="5"
+            class="q-mb-md"
+          />
+
+          <q-input
+            v-model="userData.addr1"
+            label="주소"
+            placeholder="주소 수정"
+            outlined
+            class="q-mb-md"
+          />
+
+          <q-input
+            v-model="userData.addr2"
+            label="상세 주소"
+            placeholder="상세 주소 수정"
+            outlined
+            class="q-mb-md"
+          />
+
+          <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button
+          >&nbsp;&nbsp;
+          <button type="reset" @click="resetSubmit">취소</button>
+        </q-form>
+      </q-card>
     </q-card>
-  </q-card>
-  <!-- </q-page> -->
+  </q-page>
 </template>
 
 <script setup>
@@ -140,7 +140,6 @@ const handleSearch = async () => {
     message.value = '사용자 정보가 조회되었습니다.'
   } catch (error) {
     customFetchErrorHandler(error, message)
-    navigate(router, sessionContext, 'login') // 로그인 화면으로 이동
     return
   }
 }

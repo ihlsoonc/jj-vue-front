@@ -90,7 +90,7 @@ const router = useRouter()
 const splitterPosition = ref(18) // 초기 수직 분할 위치 (%)
 
 // 다른 서버 시스템 업무로 이동하는 click action명의 prefix(eg. 로그인 서버로 이동)
-const gotoProjectNodeidPrefix = 'project-' // navigate가 아닌 프로젝트 이동 ID 목록
+const gotoProjectNodeidPrefix = 'project-' // parentRouteName가 아닌 프로젝트 이동 ID 목록
 
 // sessionContext: 경로 및 로컬 스토리지 접두사에 사용(현재는 routes경로에는 사용되고 있지 않음.)
 const sessionContext = 'kpc'
@@ -127,7 +127,6 @@ const setLoggedIn = () => {
   username.value = localSessionData.username
 }
 
-//logout클릭시에는 logout수행하고(세션 데이터 삭제 등) project이동 action여부에 따라 각각 수행
 const handleNavigate = async (action) => {
   if (action === 'logout') {
     await handleLogout()

@@ -25,8 +25,6 @@
   - 서버 환경 변수
     - `application.yml`에서 알림토크, SMS 설정 및 JWT 유효 기간을 정의. 수행되는 sql과 paramter 로깅여부를 설정
 
-
-
   - quasar에서 스프링부트 포트 설정 
       utils/kpclogin/APIs.js`에서 `baseUrl`을 서버 포트에 맞게 수정.
 
@@ -62,6 +60,9 @@
     . 200 외 오류는 모두 try-catch 문에서 catch 로 감
 
   . 에러메시지는 공통 'customFetchErrorHandler'사용
+  . router.js에 정의되지 않은 route를 추가하고 navigate하기위해서는
+    navigate()함수 대신 addRouteAndNavigate()함수를 사용한다.
+    이 함수를 사용하더라도 router.js에 각 parent route와 home은 미리 등록해 놓는다.
 
 - 중복 정의 문제
   - `ManageVenueAgGrid.vue`에서 `q-page` 중복 정의 시 아래와 같은 경고가 발생함:
@@ -99,7 +100,7 @@ CREATE TABLE `refresh` (
   `refresh` varchar(255) NOT NULL,
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `expiration` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`
 ) ENGINE=InnoDB AUTO_INCREMENT=1516 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `user` (
@@ -118,6 +119,12 @@ CREATE TABLE `user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `telno_UNIQUE` (`telno`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `route` (
+  `key` varchar(255) NOT NULL,
+  `module` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 CREATE TABLE `venue_code` (
   `venue_cd` char(3) NOT NULL,

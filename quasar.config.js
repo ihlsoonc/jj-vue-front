@@ -2,7 +2,6 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
 import { defineConfig } from '#q-app/wrappers'
-import { resolve } from 'path'
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -36,12 +35,6 @@ export default defineConfig((/* ctx */) => {
       target: {
         browser: ['es2022', 'firefox115', 'chrome115', 'safari14'],
         node: 'node20',
-
-        resolve: {
-          alias: {
-            '@': resolve(__dirname, 'src'), // @를 src로 매핑
-          },
-        },
       },
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       // vueRouterBase,
