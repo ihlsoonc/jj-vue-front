@@ -25,11 +25,11 @@ export const addRouteAndNavigate = async (router, parentRouteName, routeName, qu
   // 자식에 이미 routeName으로 지정된 route가 있으면 해당 정의로 navigate
   const parentRoute = router.getRoutes().find((route) => route.name === parentRouteName)
   if (parentRoute.children.find((child) => child.name === routeName)) {
-    alert(`루트 ${routeName}가 이미 정의되어 있습니다.\n 정의된 루트로 이동합니다.`)
     await router.push({ name: routeName, ...(query && { query }) })
     return
   }
 
+  alert(`루트 ${routeName}를 추가한 후 이동합니다.`)
   //새로운 route추가하고 이동
   // routeName에 따라 경로 및 DB 조회 키 설정
   const path = `/${parentRouteName}/${routeName.toLowerCase()}` // 완전한 경로 생성

@@ -19,11 +19,11 @@ const routes = [
         path: 'registeruser',
         component: () => import('components/kpclogin/RegisterUser.vue'),
       }, // 사용자 등록
-      // {
-      //   name: 'updateUser',
-      //   path: 'updateuser',
-      //   component: () => import('components/kpclogin/UpdateUser.vue'),
-      // }, // 사용자 정보 수정
+      {
+        name: 'updateUser',
+        path: 'updateuser',
+        component: () => import('components/kpclogin/UpdateUser.vue'),
+      }, // 사용자 정보 수정
       {
         name: 'changePassword',
         path: 'changepassword',
