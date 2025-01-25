@@ -21,6 +21,7 @@ export const APIs = reactive({
   GET_TELNO_COUNT: `${baseURL}/api/user/get-telno-count`, // 전화번호 건수 조회(중복 확인용)
 
   CHECK_LOGIN_STATUS: `${baseURL}/api/jwt/check-login`, // 로그인 상태 확인
+  GET_ROUTE: `${baseURL}/api/route/get-route`, // route정보 조회
   INSERT_ACCESS: `${baseURL}/api/jwt/insert-access`, // 토큰 정보 저장
   UPDATE_USER: `${baseURL}/api/user/update`, // 사용자 정보 수정
   GET_USER_WITH_PASSWORD: `${baseURL}/api/user/getinfo-byquery-and-password`, // 비밀번호 포함 사용자 정보 조회

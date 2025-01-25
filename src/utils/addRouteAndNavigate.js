@@ -1,4 +1,5 @@
 import { customFetch } from './customFetch'
+import { APIs } from './kpclogin/APIs'
 /**
  * addRouteAndNavigate
  * - 사용자 동작(routeName)과 parentRouteName에 따라 URL을 결정하고 해당 URL로 라우팅
@@ -9,8 +10,8 @@ import { customFetch } from './customFetch'
  * @param {Object} [query=null] - 라우팅 시 전달할 쿼리 매개변수, null이 기본값
  */
 export const addRouteAndNavigate = async (router, parentRouteName, routeName, query = null) => {
-  // home 또는 login 경로일 경우, 단순 라우팅 처리 후 반환
-  if (routeName == 'home' || routeName == 'login' || routeName == 'registerUser') {
+  // home 경로일 경우, 단순 라우팅 처리 후 반환
+  if (routeName.toLowerCase().endsWith('home') || routeName == 'login') {
     await router.push({ name: routeName, ...(query && { query }) })
     return
   }
@@ -62,10 +63,9 @@ export const addRouteAndNavigate = async (router, parentRouteName, routeName, qu
 
 //db에서 modulename 조회 -예: key는 'kpclogin/updateuser' module은 'UpdateUser.vue'
 const fetchComponentFromDB = async (parentRouteName, routeName) => {
-  const moduleDirectory = `../components/${parentRouteName}` // 모듈 경로 기본 디렉터리
   const key = `${parentRouteName}/${routeName.toLowerCase()}` // DB에서 조회할 키
   try {
-    const response = await customFetch(`http://localhost:9001/api/route/get-route`, {
+    const response = await customFetch(APIs.GET_ROUTE, {
       method: 'POST',
       body: JSON.stringify({
         key: key, // 요청에 사용할 키
@@ -77,6 +77,7 @@ const fetchComponentFromDB = async (parentRouteName, routeName) => {
     const moduleName = data.module // 서버에서 반환된 모듈 이름
 
     // 모듈 경로 생성
+    const moduleDirectory = `../src/components/${parentRouteName}` // 모듈 경로 기본 디렉터리
     const resolvedPath = `${moduleDirectory}/${moduleName}`
     console.log(`Resolved Module Path: ${resolvedPath}`)
 

@@ -76,7 +76,9 @@ import { APIs } from '../../utils/kpclogin/APIs'
 // 전체 공통 모듈
 import { customFetch } from '../../utils/customFetch'
 import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
-import { navigate } from '../../utils/navigate' // 페이지 이동 유틸리티 함수
+// import { navigate } from '../../utils/navigate' // 페이지 이동 유틸리티 함수
+import { addRouteAndNavigate } from '../../utils/addRouteAndNavigate' // 페이지 이동 유틸리티 함수
+
 import {
   clearSessionByContext, //세션 데이터를 삭제
   getSessionData, //세션Context별로 세션 데이터를 로컬 스토리지에서 가져오는 함수
@@ -134,7 +136,8 @@ const handleNavigate = async (action) => {
     await handleGotoProject(action)
   } else {
     message.value = ''
-    navigate(router, sessionContext, action)
+    // navigate(router, sessionContext, action)
+    addRouteAndNavigate(router, 'kpclogin', action)
   }
 }
 
