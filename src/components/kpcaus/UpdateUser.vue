@@ -91,14 +91,14 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 // import { Dialog } from 'quasar'
 //프로젝트별 모듈
-import { APIs } from '../../utils/kpclogin/APIs'
+import { APIs } from '../../utils/kpcaus/APIs'
+import { validateEmail } from '../../utils/kpcaus/validateEmail'
 
 //공통 모듈
-import { customFetch } from '../../utils/customFetch'
-import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
-import { getSessionContext, getSessionData } from '../../utils/sessionFunctions'
-import { validateEmail } from '../../utils/validateEmail'
-import { navigate } from '../../utils/navigate'
+import { customFetch } from '../../utils/common/customFetch'
+import { customFetchErrorHandler } from '../../utils/common/customFetchErrorHandler'
+import { getSessionContext, getSessionData } from '../../utils/common/sessionFunctions'
+import { navigate } from '../../utils/common/navigate'
 
 // 세션 관련 변수 선언
 let sessionContext = getSessionContext()

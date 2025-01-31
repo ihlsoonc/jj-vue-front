@@ -142,14 +142,14 @@
 import { ref } from 'vue'
 
 //프로젝트별 모듈
-import { APIs } from '../../utils/kpclogin/APIs'
+import { APIs } from '../../utils/kpcaus/APIs'
+import { validateNewPassword } from '../../utils/kpcaus/validateNewPassword'
+import { validateEmail } from '../../utils/kpcaus//validateEmail'
+import { validateTelno } from '../../utils/kpcaus/validateTelno'
 
 //공통모듈
-import { customFetch } from '../../utils/customFetch'
-import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
-import { validateNewPassword } from '../../utils/validateNewPassword'
-import { validateEmail } from '../../utils//validateEmail'
-import { validateTelno } from '../../utils/validateTelno'
+import { customFetch } from '../../utils/common/customFetch'
+import { customFetchErrorHandler } from '../../utils/common/customFetchErrorHandler'
 
 // 사용자 데이터 초기화
 const userData = ref({

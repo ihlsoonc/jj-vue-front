@@ -1,11 +1,11 @@
 import { customFetch } from './customFetch'
-import { APIs } from './kpclogin/APIs'
+import { APIs } from './commonAPIs'
 /**
  * addRouteAndNavigate
  * - 사용자 동작(routeName)과 parentRouteName에 따라 URL을 결정하고 해당 URL로 라우팅
  * - URL이 유효하지 않거나 에러 발생 시 경고 또는 에러를 로깅
  *
- * @param {string} parentRouteName - router.js의 parent route name : 'kpclogin' 'kpcnrm' 등  : sessionContext와 다름을 유의하세요.
+ * @param {string} parentRouteName - router.js의 parent route name : 'kpcaus' 'kpcspi' 등  : sessionContext와 다름을 유의하세요.
  * @param {string} routeName - 수행하려는 동작 (예: "login", "home", "UpdateUser")
  * @param {Object} [query=null] - 라우팅 시 전달할 쿼리 매개변수, null이 기본값
  */
@@ -61,7 +61,7 @@ export const addRouteAndNavigate = async (router, parentRouteName, routeName, qu
   }
 }
 
-//db에서 modulename 조회 -예: key는 'kpclogin/updateuser' module은 'UpdateUser.vue'
+//db에서 modulename 조회 -예: key는 'kpcaus/updateuser' module은 'UpdateUser.vue'
 const fetchComponentFromDB = async (parentRouteName, routeName) => {
   const key = `${parentRouteName}/${routeName.toLowerCase()}` // DB에서 조회할 키
   try {

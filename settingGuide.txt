@@ -1,5 +1,5 @@
 --------------< Git Remote 설정 >-------------------------
-- kpcloginserver(로그인서버), kpcserver(업무서버), kpclogin(quasar프로젝트), kpcmain(quasar프로젝트)  
+- kpc-aus-server(로그인서버), kpc-spi-server(업무서버), kpc-aus-front(quasar프로젝트), kpc-spi-server(quasar프로젝트)  
   - 원격 저장소 추가: `git remote add origin https://github.com/ihlsoonc/xxxxxxxxx.git`
   - 브랜치: `main`
 
@@ -20,23 +20,25 @@
                                                               : Mybatis mapper-location확인
     - config/SpringSecurity.java 에서 security 셋팅에서        : permitAll() 확인
     - common/filter/jwtFilter 에서도 위에서 permitall 한걸 동일하게 입력 : shouldNotFilter 확인.
-    - `MybatisConfig.java`                      : @Mapperscan 및 mapper경로 확인
+    - `MybatisConfig.java`                                    : @Mapperscan 및 mapper경로 확인
 
   - 서버 환경 변수
     - `application.yml`에서 알림토크, SMS 설정 및 JWT 유효 기간을 정의. 수행되는 sql과 paramter 로깅여부를 설정
 
   - quasar에서 스프링부트 포트 설정 
-      utils/kpclogin/APIs.js`에서 `baseUrl`을 서버 포트에 맞게 수정.
+      utils/kpcaus/APIs.js` utils/common/commonAPIs.js에서 `baseUrl`을 서버 포트에 맞게 수정.
+      components/kpcaus/KPcausMain.vue`에서 `href용` 포트를  서버 포트에 맞게 수정.
+      (두번째의 경우 dev로 할때는 dev port기술)
 
 -------------< 프로그램 수행 >-------------------------
 
 - 서버 실행
-  kpcserver, kpcloginserver를 각각 gradle로 수행
+  kpc-spi-server, kpc-aus-server 각각 gradle로 수행
 
-- Quasar build 한후 static/kpclogin에 복사
+- Quasar build 한후 static/kpcaus 복사
 
-  kpclogin, kpcmain폴더에서 
-  buildcopy.ps1 스크립트로 build하고 서버에 copy
+  kpcaus, kpcspi 디렉토리에서서
+  buildcopy.ps1 스크립트로 build하고 서버에 copy (vs code에서 powershell extension을 설치해야 수행됨)
 
 -------------< 참고사항 >-------------------------
 
@@ -81,27 +83,39 @@
   - 응답 파일을 보관하는 기능은 아직 미구현
 
 -------------< 테이블 createion >-------------------------
-CREATE DATABASE `kpcdata` /*!40100 DEFAULT CHARACTER SET latin1 COLLATE latin1_swedish_ci */;
+USE `kpc`;
+
+
+DROP TABLE IF EXISTS `kpc`.`access`;
+DROP TABLE IF EXISTS `kpc`.`refresh`;
+DROP TABLE IF EXISTS `kpc`.`user`;
+DROP TABLE IF EXISTS `kpc`.`route`;
+DROP TABLE IF EXISTS `kpc`.`venue_code`;
+
+-- kpc.access definition
 
 CREATE TABLE `access` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `userid` varchar(36) NOT NULL,
-  `access` varchar(255) NOT NULL,
+  `access` text NOT NULL,
   `username` varchar(45) NOT NULL,
-  `access_expiration` datetime NOT NULL,
-  `refresh` varchar(255) NOT NULL,
-  `refresh_expiration` datetime NOT NULL,
+  `access_expiration` datetime NOT NULL DEFAULT current_timestamp(),
+  `refresh` text NOT NULL,
+  `refresh_expiration` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=250 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- kpcdata.refresh definition
 
 CREATE TABLE `refresh` (
   `username` varchar(45) NOT NULL,
   `refresh` varchar(255) NOT NULL,
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `expiration` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`
-) ENGINE=InnoDB AUTO_INCREMENT=1516 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1540 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- kpc.`user` definition
 
 CREATE TABLE `user` (
   `userid` varchar(30) DEFAULT NULL,
@@ -120,18 +134,21 @@ CREATE TABLE `user` (
   UNIQUE KEY `telno_UNIQUE` (`telno`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `route` (
-  `key` varchar(255) NOT NULL,
-  `module` varchar(255) DEFAULT NULL,
+-- route 테이블
+CREATE TABLE `kpc`.`route` (
+  `key` VARCHAR(255) NOT NULL,
+  `module` VARCHAR(255) DEFAULT NULL,
   PRIMARY KEY (`key`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- kpc.venue_code definition
 
 CREATE TABLE `venue_code` (
   `venue_cd` char(3) NOT NULL,
   `venue_name` varchar(45) DEFAULT NULL,
   `venue_place_info` varchar(45) DEFAULT NULL,
   `venue_general_info` varchar(45) DEFAULT NULL,
-  `venue_img_file` varchar(50) DEFAULT NULL,
+  `venue_img_file` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`venue_cd`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -143,14 +160,14 @@ CREATE TABLE `venue_code` (
   - Quasar CLI 설치: `npm install -g @quasar/cli`
 
 - 프로젝트 생성
-  - 프로젝트 폴더 생성: `mkdir kpclogin`
+  - 프로젝트 폴더 생성: `mkdir kpcaus`
   - Quasar 프로젝트 생성: `npm init quasar`
     - 기본 옵션으로 설치.
-    - 프로젝트 이름 설정: `kpclogin`
+    - 프로젝트 이름 설정: `kpcaus`
     - Product name, Description 설정.
   - 프로젝트 디렉토리 이동:
-    cd kpclogin
-    cd kpcnrm 등
+    cd kpcaus
+    cd kpcspi 등
     
 - 필요 모듈 설치
 

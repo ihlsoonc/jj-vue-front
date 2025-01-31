@@ -1,5 +1,5 @@
-import { customFetch } from '../utils/customFetch'
-import { APIs } from '../utils/kpclogin/APIs'
+import { customFetch } from '../common/customFetch'
+import { APIs } from './APIs'
 
 // 이메일 중복 확인 및 유효성 검사를 수행하는 함수
 export const validateEmail = async (email, telno) => {

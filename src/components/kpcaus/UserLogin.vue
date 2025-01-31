@@ -62,18 +62,18 @@ import { ref, onMounted, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
 
 // kpc 프로젝트 공통 모듈
-import { APIs } from '../../utils/kpclogin/APIs'
+import { APIs } from '../../utils/kpcaus/APIs'
 
 // 공통 모듈
-import { customFetch } from '../../utils/customFetch'
-import { customFetchErrorHandler } from '../../utils/customFetchErrorHandler'
+import { customFetch } from '../../utils/common/customFetch'
+import { customFetchErrorHandler } from '../../utils/common/customFetchErrorHandler'
 import {
   getSessionContext,
   getSessionData,
   setSessionData,
   clearSessionByContext,
-} from '../../utils/sessionFunctions'
-import { navigate } from '../../utils/navigate'
+} from '../../utils/common/sessionFunctions'
+import { navigate } from '../../utils/common/navigate'
 
 const router = useRouter()
 const emit = defineEmits(['update-status'])

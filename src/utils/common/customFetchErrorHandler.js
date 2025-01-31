@@ -8,7 +8,7 @@ import { Dialog } from 'quasar'
 
 export const customFetchErrorHandler = (error, message) => {
   // 1. 네트워크 오류 처리
-  if (error.data.message === 'NETWORK_ERROR') {
+  if (error.data && error.data.message === 'NETWORK_ERROR') {
     message.value = '서버 연결에 문제가 있습니다. 네트워크 상태를 확인해 주세요.'
     return
   }
@@ -51,6 +51,14 @@ export const customFetchErrorHandler = (error, message) => {
     if (error.data) {
       // 서버에서 제공한 오류 메시지가 있는 경우 이를 설정
       message.value = error.data.message || '오류가 발생하였습니다. 고객 지원에 문의하세요.'
+      Dialog.create({
+        title: '오류',
+        message: error.data.message,
+        ok: {
+          label: '확인',
+          color: 'error',
+        },
+      }).onOk(() => {})
     } else {
       // 서버에서 오류 메시지를 제공하지 않은 경우 기본 오류 메시지 설정
       message.value = '오류가 발생하였습니다. 고객 지원에 문의하세요.'

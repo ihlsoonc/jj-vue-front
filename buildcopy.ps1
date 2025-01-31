@@ -2,8 +2,8 @@
 quasar build
 
 # 변수 정의
-$appName = "kpclogin"  # 프로젝트 명 
-$destinationPath = "../kpcloginserver/src/main/resources/static/$appName/"
+$appName = "kpcaus"  # 프로젝트 명 
+$destinationPath = "../kpc-aus-server/src/main/resources/static/$appName/"
 
 # 대상 디렉토리가 없는 경우 생성
 if (-not (Test-Path -Path $destinationPath)) {

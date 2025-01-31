@@ -1,33 +1,33 @@
 const routes = [
   {
-    path: '/kpclogin',
-    name: 'kpclogin',
-    component: () => import('components/kpclogin/KpcloginMain.vue'),
+    path: '/kpcaus',
+    name: 'kpcaus',
+    component: () => import('components/kpcaus/KpcausMain.vue'),
     children: [
       {
         name: 'home',
         path: '/',
-        component: () => import('components/kpclogin/KpcloginHomeImage.vue'),
+        component: () => import('components/kpcaus/KpcausHomeImage.vue'),
       }, // 홈 이미지
       {
         name: 'login',
         path: 'login',
-        component: () => import('components/kpclogin/UserLogin.vue'),
+        component: () => import('components/kpcaus/UserLogin.vue'),
       }, // 로그인
       {
         name: 'registerUser',
         path: 'registeruser',
-        component: () => import('components/kpclogin/RegisterUser.vue'),
+        component: () => import('components/kpcaus/RegisterUser.vue'),
       }, // 사용자 등록
       {
         name: 'updateUser',
         path: 'updateuser',
-        component: () => import('components/kpclogin/UpdateUser.vue'),
+        component: () => import('components/kpcaus/UpdateUser.vue'),
       }, // 사용자 정보 수정
       {
         name: 'changePassword',
         path: 'changepassword',
-        component: () => import('components/kpclogin/ChangeUserPassword.vue'),
+        component: () => import('components/kpcaus/ChangeUserPassword.vue'),
       }, // 비밀번호 변경
     ],
   },

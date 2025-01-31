@@ -4,7 +4,7 @@ import {
   setSessionData,
   clearSessionByContext,
 } from './sessionFunctions'
-import { APIs } from '../utils/kpclogin/APIs'
+import { APIs } from './commonAPIs'
 
 /**
  * 공통 fetch 함수 구현
