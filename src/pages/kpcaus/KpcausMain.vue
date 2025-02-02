@@ -189,7 +189,7 @@ const getBaseUrl = (action) => {
   // alert(process.env.KPC_SPI_FRONT_URL)
   switch (action) {
     case 'project-kpcmain':
-      return 'http://localhost:3000/kpcmain'
+      return 'http://localhost:9002/kpcmain'
     default:
       throw new Error(`Unknown menu action for baseUrl: ${action}`)
   }
