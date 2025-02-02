@@ -1,8 +1,9 @@
 <template>
-  <q-page class="common-container q-pa-md">
-    <q-card class="text-center">
-      <h6>사용자 조회 및 수정</h6>
-
+  <q-page class="page-wrap">
+    <div class="page-title-box">
+      <h2 class="page-title">사용자 정보 수정</h2>
+    </div>
+    <q-card>
       <!-- 사용자 조회 폼 -->
       <q-form @submit.prevent="handleSearch">
         <q-input v-model="searchQuery" label="전화번호" outlined readonly class="q-mb-md" />
@@ -17,7 +18,7 @@
           class="q-mb-md"
         />
 
-        <q-btn type="submit" label="조회" color="primary" class="full-width" />
+        <q-btn type="submit" label="조회" class="custom-btn bd-blue" />
       </q-form>
       <q-banner v-if="message" type="info">{{ message }}</q-banner>
       <br />
@@ -28,26 +29,22 @@
             v-model="userData.username"
             label="사용자 이름"
             placeholder="사용자 이름 수정"
-            outlined
-            class="q-mb-md"
+            class="custom-input"
           />
           <q-select
             v-model="userData.roleName"
             label="사용자 타입"
-            filled
-            outlined
             :options="roleOptions"
             hint="사용자 타입을 선택하세요"
-            class="q-mt-md"
+            class="custom-input"
           />
 
           <q-input
             v-model="userData.email"
             label="이메일"
             placeholder="이메일 수정"
-            outlined
             type="email"
-            class="q-mb-md"
+            class="custom-input"
             @change="handleEmailChange"
           />
 
@@ -55,31 +52,27 @@
             v-model="userData.postcode"
             label="우편번호"
             placeholder="우편번호 수정"
-            outlined
             minlength="5"
             maxlength="5"
-            class="q-mb-md"
+            class="custom-input"
           />
 
           <q-input
             v-model="userData.addr1"
             label="주소"
             placeholder="주소 수정"
-            outlined
-            class="q-mb-md"
+            class="custom-input"
           />
 
           <q-input
             v-model="userData.addr2"
             label="상세 주소"
             placeholder="상세 주소 수정"
-            outlined
-            class="q-mb-md"
+            class="custom-input"
           />
 
-          <button push color="white" text-color="blue-grey-14" type="submit">수정 내용 제출</button
-          >&nbsp;&nbsp;
-          <button type="reset" @click="resetSubmit">취소</button>
+          <q-btn class="custom-btn bd-blue" type="submit">수정 내용 제출</q-btn>&nbsp;&nbsp;
+          <q-btn type="reset" class="custom-btn bd-grey" @click="resetSubmit">취소</q-btn>
         </q-form>
       </q-card>
     </q-card>
@@ -91,14 +84,14 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 // import { Dialog } from 'quasar'
 //프로젝트별 모듈
-import { APIs } from '../../utils/kpcaus/APIs'
-import { validateEmail } from '../../utils/kpcaus/validateEmail'
+import { APIs } from '../../components/kpcaus/APIs'
+import { validateEmail } from '../../components/kpcaus/validateEmail'
 
 //공통 모듈
-import { customFetch } from '../../utils/common/customFetch'
-import { customFetchErrorHandler } from '../../utils/common/customFetchErrorHandler'
-import { getSessionContext, getSessionData } from '../../utils/common/sessionFunctions'
-import { navigate } from '../../utils/common/navigate'
+import { customFetch } from '../../components/common/customFetch'
+import { customFetchErrorHandler } from '../../components/common/customFetchErrorHandler'
+import { getSessionContext, getSessionData } from '../../components/common/sessionFunctions'
+import { navigate } from '../../components/common/navigate'
 
 // 세션 관련 변수 선언
 let sessionContext = getSessionContext()

@@ -1,0 +1,169 @@
+/********** variables **********/
+:root {
+  /***** custom quasar color *****/
+  --q-primary: var(--primary-50);
+  --q-negative: var(--danger-50);
+
+  /***** 1rem = 10px *****/
+  font-size: 10px;
+
+  /***** height size *****/
+  --h-xxl: 7.2rem;
+  --h-xl: 6.4rem;
+  --h-lg: 5.6rem;
+  --h-md: 4.8rem;
+  --h-sm: 4rem;
+  --h-xs: 3.2rem;
+  --h-xxs: 2.4rem;
+
+  /***** color *****/
+  color: var(--grey-90);
+
+  --primary-0: rgba(255, 255, 255, 1);
+  --primary-5: rgba(239, 245, 255, 1);
+  --primary-10: #d3e1fb;
+  --primary-20: rgba(167, 196, 247, 1);
+  --primary-30: #6596ef;
+  --primary-40: rgba(13, 99, 212, 1);
+  --primary-50: rgba(1, 74, 170, 1);
+  --primary-60: rgba(20, 63, 144, 1);
+  --primary-70: #0b2d6a;
+  --primary-80: #032259;
+  --primary-90: #081d44;
+  --primary-100: rgba(0, 0, 0, 1);
+
+  --secondary-0: rgba(255, 255, 255, 1);
+  --secondary-5: rgba(230, 244, 241, 1);
+  --secondary-10: rgba(195, 228, 221, 1);
+  --secondary-20: #91d8c9;
+  --secondary-30: #4dc6ad;
+  --secondary-40: #01a786;
+  --secondary-50: #00866b;
+  --secondary-60: #007059;
+  --secondary-70: #035c4a;
+  --secondary-80: #00162f;
+  --secondary-90: #000b17;
+  --secondary-100: rgba(0, 0, 0, 1);
+
+  --grey-0: rgba(255, 255, 255, 1);
+  --grey-5: rgba(248, 248, 248, 1);
+  --grey-10: rgba(240, 240, 240, 1);
+  --grey-20: rgba(228, 228, 228, 1);
+  --grey-30: rgba(216, 216, 216, 1);
+  --grey-40: rgba(198, 198, 198, 1);
+  --grey-50: rgba(142, 142, 142, 1);
+  --grey-60: rgba(113, 113, 113, 1);
+  --grey-70: rgba(85, 85, 85, 1);
+  --grey-80: rgba(45, 45, 45, 1);
+  --grey-90: rgba(29, 29, 29, 1);
+  --grey-100: rgba(0, 0, 0, 1);
+
+  --point-0: rgba(255, 255, 255, 1);
+  --point-5: #fff0f5;
+  --point-10: #fdcede;
+  --point-20: #fba6c2;
+  --point-30: #fe7ea9;
+  --point-40: #f6548a;
+  --point-50: #e70c55;
+  --point-60: #cb0044;
+  --point-70: #a90038;
+  --point-80: #780028;
+  --point-90: #3e0015;
+  --point-100: rgba(0, 0, 0, 1);
+
+  /* system */
+  --danger-5: rgba(254, 235, 239, 1);
+  --danger-10: rgba(251, 211, 220, 1);
+  --danger-50: rgba(235, 0, 59, 1);
+  --danger-60: rgba(212, 0, 53, 1);
+
+  /* other */
+  --visited-color: rgba(117, 17, 179, 1);
+
+  /***** font *****/
+  /* font size */
+  --h-fz-xl: 6.6rem;
+  --h-fz-lg: 5rem;
+  --h-fz-md: 4rem;
+  --h-fz-sm: 3.2rem;
+
+  --fz-xxl: 2.9rem;
+  --fz-xl: 2.7rem;
+  --fz-lg: 2.5rem;
+  --fz-lg2: 2.3rem;
+  --fz-lg3: 2.1rem;
+  --fz-md: 1.9rem;
+  --fz-sm: 1.7rem;
+  --fz-xs: 1.5rem;
+  --fz-xxs: 1.3rem;
+
+  /* font weight */
+  --fw-900: 900;
+  --fw-800: 800;
+  --fw-700: 700;
+  --fw-600: 600;
+  --fw-500: 500;
+  --fw-400: 400;
+  --fw-300: 300;
+  --fw-200: 200;
+  --fw-100: 100;
+}
+
+/********** mixin **********/
+/* font */
+@mixin font($size, $fontWeight: var(--fw-400)) {
+  font-size: $size;
+  line-height: 1.5;
+  font-weight: $fontWeight;
+  letter-spacing: normal;
+}
+
+/* break point */
+@mixin bp($breakpoint) {
+  @if $breakpoint == 'xs' {
+    @media (min-width: 0) {
+      @content;
+    }
+  } @else if $breakpoint == 'sm' {
+    @media (min-width: $breakpoint-sm-min) {
+      @content;
+    }
+  } @else if $breakpoint == 'md' {
+    @media (min-width: $breakpoint-md-min) {
+      @content;
+    }
+  } @else if $breakpoint == 'lg' {
+    @media (min-width: $breakpoint-lg-min) {
+      @content;
+    }
+  } @else if $breakpoint == 'xl' {
+    @media (min-width: $breakpoint-xl-min) {
+      @content;
+    }
+  }
+}
+
+/* break point between*/
+@mixin bpb($breakpoint) {
+  @if $breakpoint == 'xs' {
+    @media (min-width: 0) and (max-width: $breakpoint-xs-max) {
+      @content;
+    }
+  } @else if $breakpoint == 'sm' {
+    @media (min-width: $breakpoint-sm-min) and (max-width: $breakpoint-sm-max) {
+      @content;
+    }
+  } @else if $breakpoint == 'md' {
+    @media (min-width: $breakpoint-md-min) and (max-width: $breakpoint-md-max) {
+      @content;
+    }
+  } @else if $breakpoint == 'lg' {
+    @media (min-width: $breakpoint-lg-min) and (max-width: $breakpoint-lg-max) {
+      @content;
+    }
+  } @else if $breakpoint == 'xl' {
+    @media (min-width: $breakpoint-xl-min) and (max-width: $breakpoint-xl-max) {
+      @content;
+    }
+  }
+}

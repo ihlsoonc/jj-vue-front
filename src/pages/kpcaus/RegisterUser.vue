@@ -1,155 +1,140 @@
 <template>
-  <q-card>
-    <q-card-section>
-      <h6 class="text-center">새로운 사용자 등록</h6>
-      <!-- 전화번호 입력 -->
-      <q-input
-        v-model="userData.telno"
-        label="전화번호"
-        filled
-        outlined
-        hint="전화번호를 입력하세요 (10~11자리)"
-        maxlength="11"
-        minlength="10"
-        :disable="isValidTelno"
-        @input="resetTelnoStatus"
-      />
-      <q-btn
-        @click="handleValidateTelno"
-        type="button"
-        color="primary"
-        class="q-mt-md"
-        :disable="isValidTelno"
-      >
-        인증번호 발송
-      </q-btn>
-
-      <!-- 인증번호 입력 -->
-      <div v-if="authCodeInputMode" class="q-mt-md">
+  <q-page class="page-wrap">
+    <div class="page-title-box">
+      <h2 class="page-title">사용자 등록</h2>
+    </div>
+    <q-card>
+      <q-card-section>
+        <!-- 전화번호 입력 -->
         <q-input
-          v-model="userData.authNumber"
-          label="인증번호"
-          filled
-          outlined
-          hint="6자리 인증번호를 입력하세요"
-          maxlength="6"
-          minlength="6"
-          @update:model-value="checkAuthNumber"
+          v-model="userData.telno"
+          label="전화번호"
+          hint="전화번호를 입력하세요 (10~11자리)"
+          maxlength="11"
+          minlength="10"
+          :disable="isValidTelno"
+          class="custom-input"
+          @input="resetTelnoStatus"
         />
-        <q-btn @click="handleValidateTelno" type="button" color="primary" outline class="q-mt-sm">
-          재발송
+        <q-btn
+          @click="handleValidateTelno"
+          type="button"
+          class="custom-btn bd-blue"
+          :disable="isValidTelno"
+        >
+          인증번호 발송
         </q-btn>
-      </div>
-    </q-card-section>
-    <q-card-section>
-      <!-- 메시지 박스 -->
-      <q-banner v-if="message" class="q-mt-md" type="warning">
-        {{ message }}
-      </q-banner>
 
-      <!-- 사용자 정보 입력 -->
-      <div v-if="isValidTelno" class="q-mt-md">
-        <q-input
-          v-model="userData.password"
-          type="password"
-          label="비밀번호"
-          filled
-          outlined
-          hint="영문 숫자 6자리 이상 입력"
-          autocomplete="new-password"
-        />
-        <q-input
-          v-model="userData.password2"
-          type="password"
-          label="비밀번호 확인"
-          filled
-          outlined
-          hint="비밀번호를 다시 입력하세요"
-          autocomplete="new-password"
-          class="q-mt-sm"
-        />
-        <q-select
-          v-model="userData.role"
-          label="사용자 타입"
-          filled
-          outlined
-          :options="roleOptions"
-          hint="사용자 타입을 선택하세요"
-          class="q-mt-md"
-        />
-
-        <q-input
-          v-model="userData.username"
-          label="사용자 이름"
-          filled
-          outlined
-          hint="이름을 입력하세요"
-          autocomplete="name"
-          class="q-mt-sm"
-        />
-        <q-input
-          v-model="userData.email"
-          type="email"
-          label="이메일"
-          filled
-          outlined
-          hint="이메일을 입력하세요"
-          autocomplete="email"
-          class="q-mt-sm"
-        />
-        <q-input
-          v-model="userData.postcode"
-          type="number"
-          label="우편번호"
-          filled
-          outlined
-          hint="우편번호를 입력하세요 (5자리)"
-          min="10000"
-          max="99999"
-          autocomplete="postal-code"
-          class="q-mt-sm"
-        />
-        <q-input
-          v-model="userData.addr1"
-          label="주소 1"
-          filled
-          outlined
-          hint="주소를 입력하세요"
-          autocomplete="address-line1"
-          class="q-mt-sm"
-        />
-        <q-input
-          v-model="userData.addr2"
-          label="주소 2"
-          filled
-          outlined
-          hint="세부 주소를 입력하세요"
-          autocomplete="address-line2"
-          class="q-mt-sm"
-        />
-
-        <!-- 제출 및 취소 버튼 -->
-        <div class="q-mt-lg">
-          <q-btn @click="handleUpdateSubmit" color="primary">입력 내용 제출</q-btn>
-          <q-btn @click="cancelSubmit" color="secondary" flat class="q-ml-sm"> 작업 취소 </q-btn>
+        <!-- 인증번호 입력 -->
+        <div v-if="authCodeInputMode">
+          <q-input
+            v-model="userData.authNumber"
+            label="인증번호"
+            hint="6자리 인증번호를 입력하세요"
+            maxlength="6"
+            minlength="6"
+            @update:model-value="checkAuthNumber"
+            class="custom-input size-xl"
+          />
+          <q-btn @click="handleValidateTelno" type="button" class="custom-btn bd-blue">
+            재발송
+          </q-btn>
         </div>
-      </div>
-    </q-card-section>
-  </q-card>
+      </q-card-section>
+      <q-card-section>
+        <!-- 메시지 박스 -->
+        <q-banner v-if="message" class="q-mt-md" type="warning">
+          {{ message }}
+        </q-banner>
+
+        <!-- 사용자 정보 입력 -->
+        <div v-if="isValidTelno" class="q-mt-md">
+          <q-input
+            v-model="userData.password"
+            type="password"
+            label="비밀번호"
+            hint="영문 숫자 6자리 이상 입력"
+            autocomplete="new-password"
+          />
+          <q-input
+            v-model="userData.password2"
+            type="password"
+            label="비밀번호 확인"
+            hint="비밀번호를 다시 입력하세요"
+            autocomplete="new-password"
+            class="custom-input"
+          />
+          <q-select
+            v-model="userData.role"
+            label="사용자 타입"
+            :options="roleOptions"
+            hint="사용자 타입을 선택하세요"
+            class="custom-select"
+          />
+
+          <q-input
+            v-model="userData.username"
+            label="사용자 이름"
+            hint="이름을 입력하세요"
+            autocomplete="name"
+            class="custom-input"
+          />
+          <q-input
+            v-model="userData.email"
+            type="email"
+            label="이메일"
+            hint="이메일을 입력하세요"
+            autocomplete="email"
+            class="custom-input"
+          />
+          <q-input
+            v-model="userData.postcode"
+            type="number"
+            label="우편번호"
+            hint="우편번호를 입력하세요 (5자리)"
+            min="10000"
+            max="99999"
+            autocomplete="postal-code"
+            class="custom-input"
+          />
+          <q-input
+            v-model="userData.addr1"
+            label="주소 1"
+            hint="주소를 입력하세요"
+            autocomplete="address-line1"
+            class="custom-input"
+          />
+          <q-input
+            v-model="userData.addr2"
+            label="주소 2"
+            hint="세부 주소를 입력하세요"
+            autocomplete="address-line2"
+            class="custom-input"
+          />
+
+          <!-- 제출 및 취소 버튼 -->
+          <q-btn-group>
+            <q-btn @click="handleUpdateSubmit" class="custom-btn bd-blue">입력 내용 제출</q-btn>
+            <q-btn @click="cancelSubmit" class="custom-btn bd-grey"> 작업 취소 </q-btn>
+          </q-btn-group>
+        </div>
+      </q-card-section>
+    </q-card>
+  </q-page>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 
 //프로젝트별 모듈
-import { APIs } from '../../utils/kpcaus/APIs'
-import { validateNewPassword } from '../../utils/kpcaus/validateNewPassword'
-import { validateEmail } from '../../utils/kpcaus//validateEmail'
-import { validateTelno } from '../../utils/kpcaus/validateTelno'
+import { APIs } from '../../components/kpcaus/APIs'
+import { validateNewPassword } from '../../components/kpcaus/validateNewPassword'
+import { validateEmail } from '../../components/kpcaus//validateEmail'
+import { validateTelno } from '../../components/kpcaus/validateTelno'
 
 //공통모듈
-import { customFetch } from '../../utils/common/customFetch'
-import { customFetchErrorHandler } from '../../utils/common/customFetchErrorHandler'
+import { customFetch } from '../../components/common/customFetch'
+import { customFetchErrorHandler } from '../../components/common/customFetchErrorHandler'
 
 // 사용자 데이터 초기화
 const userData = ref({

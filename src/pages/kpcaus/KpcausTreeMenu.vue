@@ -7,7 +7,7 @@
     selected="selectedNode"
     v-model:expanded="expandedNodes"
     :expandable="true"
-    style="min-width: 200px; max-width: 600px"
+    class="custom-tree"
   >
   </q-tree>
 </template>

@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md">
+  <q-page class="page-wrap">
     <q-card>
       <!-- 홈화면 이미지 표시 -->
       <img

@@ -70,20 +70,21 @@ import { useRouter } from 'vue-router'
 import { Dialog } from 'quasar'
 
 // 프로젝트별 공통 함수
-import KpcausTreeMenu from '../../components/kpcaus/KpcausTreeMenu.vue' // 사이드 메뉴 컴포넌트
-import { APIs } from '../../utils/kpcaus/APIs'
+import KpcausTreeMenu from './KpcausTreeMenu.vue' // 사이드 메뉴 컴포넌트
+import { APIs } from '../../components/kpcaus/APIs'
 
 // 전체 공통 모듈
-import { customFetch } from '../../utils/common/customFetch'
-import { customFetchErrorHandler } from '../../utils/common/customFetchErrorHandler'
-import { navigate } from '../../utils/common/navigate' // 페이지 이동 유틸리티 함수
-// import { addRouteAndNavigate } from '../../utils/common/addRouteAndNavigate' // 페이지 이동 유틸리티 함수
+import '../../css/custom-common.scss'
+import { customFetch } from '../../components/common/customFetch'
+import { customFetchErrorHandler } from '../../components/common/customFetchErrorHandler'
+import { navigate } from '../../components/common/navigate' // 페이지 이동 유틸리티 함수
+// import { addRouteAndNavigate } from '../../components/common/addRouteAndNavigate' // 페이지 이동 유틸리티 함수
 
 import {
   clearSessionByContext, //세션 데이터를 삭제
   getSessionData, //세션Context별로 세션 데이터를 로컬 스토리지에서 가져오는 함수
   setSessionContext, //세션 컨텍스트를 로컬 스토리지에 저장
-} from '../../utils/common/sessionFunctions' // 세션 설정 유틸리티 함수
+} from '../../components/common/sessionFunctions' // 세션 설정 유틸리티 함수
 
 //vue-router 사용
 const router = useRouter()
@@ -185,9 +186,10 @@ const handleGotoProject = async (action) => {
 
 // action에 따라 baseUrl 설정
 const getBaseUrl = (action) => {
+  // alert(process.env.KPC_SPI_FRONT_URL)
   switch (action) {
     case 'project-kpcmain':
-      return 'http://localhost:9002/kpcmain'
+      return 'http://localhost:3000/kpcmain'
     default:
       throw new Error(`Unknown menu action for baseUrl: ${action}`)
   }
