@@ -90,10 +90,10 @@ import {
   clearSessionByContext,
 } from '../../components/common/sessionFunctions'
 import { navigate } from '../../components/common/navigate'
-
+import { useQuasar } from 'quasar'
+const $q = useQuasar()
 const router = useRouter()
 const emit = defineEmits(['update-status'])
-
 // 세션 관련 변수 선언
 let sessionContext = ''
 let localSessionData = ''
@@ -114,6 +114,7 @@ const handleLoginSubmit = async () => {
   if (!validateInput()) {
     return
   }
+
   try {
     const response = await customFetch(APIs.LOGIN, {
       method: 'POST',
@@ -121,23 +122,20 @@ const handleLoginSubmit = async () => {
         'Content-Type': 'application/x-www-form-urlencoded', // login, register는 urlencoded로 보냄
       },
       body: new URLSearchParams({
-        // URLSearchParams로 데이터를 urlencoded 형식으로 변환
-        username: userData.value.query, // spring security용 사용자 이름 (현재 사용자 전화번호)
-        password: userData.value.password, // spring security용 비밀번호
+        username: userData.value.query, // 사용자 이름 (현재는 전화번호 사용)
+        password: userData.value.password, // 비밀번호
       }),
     })
 
-    // 응답 데이터 처리
     const responseData = await response.json() // 응답 데이터 처리
     const roleInDB = responseData.role
-    console.log('현재 사용자의 권한은 :' + roleInDB + '입니다.')
-    /////////////////////////////////////////////////////////////////////////////////////
-    // 현재 요구되는 role(requiredRole)과 사용자 DB의 role과 비교하여 필요한 경우 권한 체크 로직을 추가
-    ///////////////////////////////////////////////////////////////////////////////////
+    console.log(`현재 사용자의 권한은: ${roleInDB}입니다.`)
+
     message.value = `${responseData.username}님은 로그인 상태입니다.`
 
-    // 응답에서 토큰 추출, 추출시에는 소문자로 추출함
+    // 토큰 추출
     const newAccess = response.headers.get('authorization')?.replace('Bearer ', '')
+
     if (newAccess) {
       setSessionData(sessionContext, {
         authToken: newAccess,
@@ -147,19 +145,46 @@ const handleLoginSubmit = async () => {
         refresh: responseData.refresh,
         userid: responseData.userid,
       })
+
       emitLoggedIn()
-      message.value = '로그인에 성공했습니다.'
+
+      $q.dialog({
+        title: '알림',
+        message: '로그인에 성공했습니다.',
+        cancel: true,
+        persistent: true,
+      })
+        .onOk(() => {
+          console.log('로그인 성공 확인')
+        })
+        .onCancel(() => {
+          console.log('다이얼로그 취소됨')
+        })
     } else {
-      message.value = '오류가 발생하였습니다. 관리자에게 문의하세요.(토큰 발급 오류)'
+      // 토큰이 없을 경우
+      $q.dialog({
+        title: '오류',
+        message: '오류가 발생하였습니다. 관리자에게 문의하세요. (토큰 발급 오류)',
+      }).onOk(() => {
+        console.log('토큰 발급 오류 확인됨')
+      })
+
       clearSessionByContext(sessionContext)
       emitLoggedOut()
-      return
     }
   } catch (error) {
+    // 에러 핸들링
     customFetchErrorHandler(error, message)
+
     clearSessionByContext(sessionContext)
     emitLoggedOut()
-    return
+
+    $q.dialog({
+      title: '로그인 실패',
+      message: '로그인 중 오류가 발생했습니다. 다시 시도하세요.',
+    }).onOk(() => {
+      console.log('로그인 실패 확인')
+    })
   }
 }
 

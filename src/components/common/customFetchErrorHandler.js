@@ -56,7 +56,7 @@ export const customFetchErrorHandler = (error, message) => {
         message: error.data.message,
         ok: {
           label: '확인',
-          color: 'error',
+          color: 'primary',
         },
       }).onOk(() => {})
     } else {
