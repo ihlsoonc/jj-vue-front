@@ -48,11 +48,12 @@ quasar 포트 설정
 
 - Quasar build 한후 static/kpcaus 복사
 
-  kpcaus, kpcspi 디렉토리에서서
+  kpc-aus-front, kpc-spi-front 디렉토리에서서
   buildcopy.ps1 스크립트로 build하고 서버에 copy (vs code에서 powershell extension을 설치해야 수행됨)
 
 -------------< 참고사항 >-------------------------
 
+- DataRangePicker의 초기값 세팅이 안됌
 - 회원가입
   - 전화번호와 이메일은 중복 불가.
   - 비밀번호:
@@ -195,3 +196,248 @@ CREATE TABLE `venue_code` (
       plugins: ['Dialog'],
     },
     
+# Jasypt 설정 (민감한 정보 암호화)
+jasypt:
+  encryptor:
+    bean: stringEncryptor  # Jasypt 암호화 빈 설정
+
+# Spring Boot 기본 설정
+spring:
+  main:
+    allow-bean-definition-overriding: true  # 동일한 이름의 Bean을 덮어쓰기 허용
+    allow-circular-references: true  # 순환 참조 허용
+  profiles:
+    active: local  # 활성화할 환경 프로파일 설정
+  jackson:
+    default-property-inclusion: non_null  # JSON 직렬화 시 null 값 제외
+    serialization:
+      FAIL_ON_EMPTY_BEANS: false  # 빈 객체 직렬화 오류 방지
+
+  # Spring Cloud 설정
+  cloud:
+    discovery:
+      enabled: false  # 서비스 디스커버리 비활성화
+    openfeign:
+      compression:
+        request:
+          enabled: true  # 요청 데이터 압축 활성화
+          mime-types: text/xml,application/xml,application/json  # 압축할 MIME 타입
+          min-request-size: 2048  # 압축 최소 요청 크기 (2KB)
+      client:
+        config:
+          default:
+            connect-timeout: 5000  # 기본 연결 타임아웃 5초
+            read-timeout: 10000  # 기본 읽기 타임아웃 10초
+            logger-level: full  # Feign Client 로깅 레벨 설정 (전체)
+          authFeignClient:
+            connect-timeout: 3000  # 인증 Feign Client 연결 타임아웃 3초
+            read-timeout: 3000  # 인증 Feign Client 읽기 타임아웃 3초
+      httpclient:
+        disable-ssl-validation: true  # SSL 인증 비활성화
+        enabled: false  # HttpClient 사용 비활성화
+      okhttp:
+        enabled: true  # OkHttp 사용 활성화
+
+  # 파일 업로드 설정
+  servlet:
+    multipart:
+      max-file-size: 20MB  # 업로드 파일 크기 제한 (20MB)
+      max-request-size: 20MB  # 전체 요청 크기 제한 (20MB)
+
+  # Redis 설정 (캐시 및 세션 관리)
+  data:
+    redis:
+      repositories:
+        enabled: false  # Redis Repository 비활성화
+      host: localhost  # Redis 서버 주소
+      port: 6379  # Redis 포트
+
+  # 다국어 메시지 파일 설정
+  messages:
+    basename: properties/messages  # 메시지 파일 위치
+    encoding: UTF-8  # UTF-8 인코딩 사용
+    fallback-to-system-locale: false  # 시스템 로케일을 기본값으로 사용하지 않음
+
+  # LDAP (Lightweight Directory Access Protocol) 설정
+  ldap:
+    urls: ldap://master-ldap.cloit.dev:389  # LDAP 서버 주소
+    base: ou=users,dc=cloit,dc=com  # LDAP 기본 경로
+    username: cn=admin,dc=cloit,dc=com  # 관리자 계정
+    password: winners1  # LDAP 비밀번호
+
+  # Kafka 설정 (메시지 큐)
+  kafka:
+    enabled: true  # Kafka 활성화
+    bootstrap-servers: local-kpc.go.kr:9093  # Kafka 브로커 주소
+    template:
+      default-topic: test  # 기본 토픽 설정
+    producer:
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer  # 값 직렬화 방식
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer  # 키 직렬화 방식
+    consumer:
+      group-id: consumer_group01  # Consumer Group ID 설정
+      auto-offset-reset: earliest  # 가장 오래된 오프셋부터 시작
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer  # 값 역직렬화 방식
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer  # 키 역직렬화 방식
+      enable-auto-commit: false  # 자동 커밋 비활성화
+    listener:
+      ack-mode: record  # 메시지 개별 처리 방식
+
+# 메일 서버 설정
+app-mail:
+  host: smtpdm-ap-southeast-1.aliyun.com  # SMTP 서버 주소
+  port: 465  # SMTP 포트
+  username: sports@mail.cloit.dev  # 이메일 계정
+  password: WInners123  # 이메일 비밀번호
+
+# 보안 설정 (JWT, OAuth 등)
+app-security:
+  refresh-token-type: response  # 토큰 갱신 방식 (cookie 또는 response)
+  ex-secret: YND7J2AWIH46ZN6E  # 추가 암호화 키
+  ssl: false  # SSL 사용 여부
+  jwt-expirein: 3600  # JWT 만료 시간 (초)
+  jwt-refresh-expirein: 604800  # JWT 리프레시 토큰 만료 시간 (초, 7일)
+  login-type: form  # 로그인 방식 (form 기반)
+  login-dup-allow: false  # 중복 로그인 허용 여부
+  session-prefix: SESSION  # 세션 키 prefix
+  session-expired-time: 60  # 세션 만료 시간 (분)
+  response-type: code  # OAuth 응답 타입
+  authorization-expired-period: 3  # 인증 만료 기간
+  scope: openid  # OAuth 스코프
+  login-url: http://local-kpc.go.kr:19090/${CONTEXT_PATH:}  # 로그인 URL
+  login-path: /oauth/authorize  # 로그인 엔드포인트
+  client-id: 1234567892  # OAuth 클라이언트 ID
+  client-secret: dflkjflkajflkksfjlsk  # OAuth 클라이언트 시크릿
+  redirect-url: http://local-kpc.go.kr:19080/${CONTEXT_PATH:}  # 리디렉션 URL
+
+# Redis 및 시스템 설정
+app-properties:
+  tenant-id: ${CONTEXT_PATH:}  # 테넌트 ID
+  redis-prefix: ${CONTEXT_PATH:ADPORTAL}  # Redis 키 prefix
+  app-system: com  # 시스템 유형
+  upload-context-path: gms  # 업로드 경로
+  sso: true  # 싱글 사인온 사용 여부
+  online: false  # 온라인 여부
+  external: false  # 외부 서비스 여부
+  full-log: true  # 전체 로그 기록 여부
+  privacy-log: true  # 개인정보 로그 활성화 여부
+  check-api-auth: false  # API 인증 체크 여부
+  sender-email: 'sports@mail.cloit.dev'  # 발신자 이메일
+  sender-name: SportsSaas  # 발신자 이름
+  allowed-origins:  # CORS 허용 도메인
+    - http://local-kpc.go.kr:19090
+    - http://local-kpc.go.kr:19080
+    - http://local-kpc.go.kr:18080
+
+# Swagger API 문서 설정
+springdoc:
+  version: v1.0
+  show-actuator: true
+  swagger-ui:
+    path: /api/swagger-ui  # Swagger UI 접근 경로
+  packages-to-scan:
+    - kr.go.kpc.com.controller
+    - kr.go.kpc.common
+  api-docs:
+    path: /api/swagger-ui/api-docs  # API 문서 경로
+
+# 서버 설정
+server:
+  http2:
+    enabled: true  # HTTP/2 사용
+  port: 18080  # 서버 포트
+  servlet:
+    context-path: /${CONTEXT_PATH:}  # 컨텍스트 경로
+  address: 0.0.0.0  # 모든 네트워크 인터페이스에서 수신
+
+# 로그 설정
+logging:
+  config: /logback/logback-spring.xml  # Logback 설정 파일
+
+spring:
+  config:
+    activate:
+      on-profile: dev  # 개발 환경(dev) 프로파일 활성화 설정
+
+  # 📦 데이터베이스 설정 (Master/Slave)
+  datasource:
+    master:
+      db-type: mysql  # 데이터베이스 타입 (MySQL)
+      driver-url: jdbc:log4jdbc:mysql://04ee7ebe-fccb-4c2e-bd37-edd719564e4c.internal.kr1.mysql.rds.gov-nhncloudservice.com:13306/pot?allowMultiQueries=true&autoReconnect=true&useSSL=false&useUnicode=true
+      # MySQL 접속 URL (개발 환경의 RDS 인스턴스)
+      username: dev_admin  # DB 사용자명
+      password: '!winners1'  # DB 비밀번호
+      driverClassName: net.sf.log4jdbc.sql.jdbcapi.DriverSpy  # SQL 로깅을 위한 Log4JDBC 드라이버
+      maximumPoolSize: 5  # 커넥션 풀의 최대 크기
+      cachePrepStmts: true  # Prepared Statement 캐싱 활성화
+      prepStmtCacheSize: 250  # Prepared Statement 캐시 크기
+      prepStmtCacheSqlLimit: 2048  # 캐시 가능한 SQL의 최대 길이
+      isReadOnly: false  # 읽기 전용 여부 (false = 읽기/쓰기 가능)
+
+    slave:
+      db-type: mysql
+      driver-url: jdbc:log4jdbc:mysql://04ee7ebe-fccb-4c2e-bd37-edd719564e4c.internal.kr1.mysql.rds.gov-nhncloudservice.com:13306/pot?allowMultiQueries=true&autoReconnect=true&useSSL=false&useUnicode=true
+      # Slave DB (읽기 전용)
+      username: dev_admin
+      password: '!winners1'
+      driverClassName: net.sf.log4jdbc.sql.jdbcapi.DriverSpy
+      maximumPoolSize: 5
+      cachePrepStmts: true
+      prepStmtCacheSize: 250
+      prepStmtCacheSqlLimit: 2048
+      isReadOnly: true  # 읽기 전용 설정 (Slave는 주로 조회 전용으로 사용)
+
+  # 🔴 Redis 설정 (캐시 서버)
+  data:
+    redis:
+      host: 3e77d8ca-541a-4e49-a293-2c8715347627.internal.kr1.easycache.gov-nhncloudservice.com  # Redis 서버 호스트
+      port: 10001  # Redis 포트
+
+  # 🌐 OpenFeign 설정 (외부 API 호출용 HTTP 클라이언트)
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: basic  # Feign 요청/응답 로깅 레벨 (basic: 요청/응답 요약만 표시)
+
+# 🚀 서버 설정
+server:
+  port: 8080  # 서버 포트 (HTTP 8080)
+
+# ✉️ 메일 서버 설정 (SMTP)
+app-mail:
+  host: smtpdm-ap-southeast-1.aliyun.com  # SMTP 서버 주소
+  port: 465  # SMTP 포트 (SSL 포트)
+  username: sports@mail.cloit.dev  # 메일 송신 계정
+  password: WInners123  # 메일 계정 비밀번호
+
+# 🔐 보안 설정 (OAuth 2.0 / SSL / JWT)
+app-security:
+  ssl: true  # SSL/TLS 보안 연결 사용 여부
+  login-url: https://dev-aus.kpc.go.kr/${CONTEXT_PATH:}  # 로그인 요청 URL (OAuth 인증 서버)
+  client-id: 2234567891  # OAuth 클라이언트 ID
+  client-secret: MWY1MzA1M2E4YmY2YmVkOGI3NzBkZTNk  # OAuth 클라이언트 시크릿
+  redirect-url: https://dev-com.kpc.go.kr/${CONTEXT_PATH:}  # 로그인 후 리디렉션될 URL
+
+# ⚙️ 애플리케이션 전역 설정
+app-properties:
+  upload-context-path: gms  # 파일 업로드 경로 설정
+  sender-email: 'sports@mail.cloit.dev'  # 시스템 발신자 이메일 주소
+  email-receiver-url: https://kpc-aus.cloit.dev  # 이메일 수신 처리용 API 엔드포인트
+
+  # 🌍 CORS 허용 도메인 목록
+  allowed-origins:
+    - https://dev-com.kpc.go.kr  # 업무 시스템 도메인
+    - https://dev-aus.kpc.go.kr  # 인증 시스템 도메인
+
+  # 📡 외부 API 호출 (Feign)
+  feign:
+    auth-url: kpc-aus-service/${CONTEXT_PATH:}   # 인증 서비스 API 주소
+    com-url: kpc-com-service/${CONTEXT_PATH:}   # 공통 서비스 API 주소
+
+  # 🛠️ Jenkins 설정 (CI/CD 자동화 서버)
+  jenkins:
+    end-point: http://10.254.0.168:8083  # Jenkins 서버 주소
+    api-token: jenkins:11dd22e0194ebc0d2f563f1ec51e13b4d2  # Jenkins API 접근 토큰
+

@@ -13,10 +13,9 @@
             v-model="userData.query"
             label="전화번호"
             hint="전화번호 11자리"
-            filled
+            class="custom-input"
             type="tel"
-            maxlength="11"
-            minlength="11"
+            mask="###########"
             @update:model-value="revalidateUser"
           />
           <!-- 암호 입력 필드 -->
@@ -25,7 +24,7 @@
             label="암호"
             type="password"
             hint="비밀번호를 입력하세요"
-            filled
+            class="custom-input"
             @update:model-value="revalidateUser"
           />
         </q-form>
@@ -50,15 +49,13 @@
         <q-btn
           label="비밀번호 찾기"
           @click="handleNavigate('changePassword', 1)"
-          flat
-          color="standard"
+          class="custom-btn"
         />
         <!-- 비밀번호 변경 버튼 -->
         <q-btn
           label="비밀번호 변경"
           class="custom-btn bd-blue"
           @click="handleNavigate('changePassword', 2)"
-          flat
         />
         <!-- 회원가입 버튼 -->
         <q-btn
@@ -66,7 +63,6 @@
           class="custom-btn bd-blue"
           label="회원가입"
           @click="handleNavigate('registerUser')"
-          flat
         />
       </q-card-actions>
     </q-card>
@@ -151,15 +147,8 @@ const handleLoginSubmit = async () => {
       $q.dialog({
         title: '알림',
         message: '로그인에 성공했습니다.',
-        cancel: true,
         persistent: true,
-      })
-        .onOk(() => {
-          console.log('로그인 성공 확인')
-        })
-        .onCancel(() => {
-          console.log('다이얼로그 취소됨')
-        })
+      }).onOk(() => {})
     } else {
       // 토큰이 없을 경우
       $q.dialog({

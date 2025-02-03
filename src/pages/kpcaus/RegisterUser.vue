@@ -9,19 +9,12 @@
         <q-input
           v-model="userData.telno"
           label="전화번호"
-          hint="전화번호를 입력하세요 (10~11자리)"
-          maxlength="11"
-          minlength="10"
+          mask="###########"
           :disable="isValidTelno"
           class="custom-input"
           @input="resetTelnoStatus"
         />
-        <q-btn
-          @click="handleValidateTelno"
-          type="button"
-          class="custom-btn bd-blue"
-          :disable="isValidTelno"
-        >
+        <q-btn @click="handleValidateTelno" class="custom-btn bd-blue" :disable="isValidTelno">
           인증번호 발송
         </q-btn>
 
@@ -31,8 +24,7 @@
             v-model="userData.authNumber"
             label="인증번호"
             hint="6자리 인증번호를 입력하세요"
-            maxlength="6"
-            minlength="6"
+            mask="######"
             @update:model-value="checkAuthNumber"
             class="custom-input size-xl"
           />
