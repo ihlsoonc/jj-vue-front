@@ -100,6 +100,7 @@ const sessionContext = 'kpc'
 
 // 로컬 세션 데이터 (토큰, 사용자 정보, 최근 선택 사항 등 저장\)
 let localSessionData = ''
+let userUUID = ''
 
 // 상태 관리 - 메뉴 버튼 활성화 등
 const message = ref('')
@@ -145,12 +146,14 @@ const handleNavigate = async (action) => {
 // 서버에 토큰 정보 저장하기
 const getToken = async (userid) => {
   try {
-    await customFetch(APIs.INSERT_ACCESS, {
+    const response = await customFetch(APIs.INSERT_ACCESS, {
       method: 'POST',
       body: JSON.stringify({
         userid: userid,
       }),
     })
+    const responseData = await response.json()
+    userUUID = responseData.userUUID
     return true
   } catch (error) {
     customFetchErrorHandler(error, message)
@@ -164,7 +167,7 @@ const handleGotoProject = async (action) => {
     if (await getToken(localSessionData.userid)) {
       // gettoken() 수행 성공 처리
       const baseUrl = getBaseUrl(action)
-      const urlWithQuery = `${baseUrl}?id=${encodeURIComponent(localSessionData.userid)}` // 사용자 ID를 쿼리 스트링으로 추가한 URL 생성
+      const urlWithQuery = `${baseUrl}?id=${encodeURIComponent(userUUID)}` // 사용자 ID를 쿼리 스트링으로 추가한 URL 생성
       try {
         window.location.href = urlWithQuery
       } catch (error) {
@@ -189,7 +192,7 @@ const getBaseUrl = (action) => {
   // alert(process.env.KPC_SPI_FRONT_URL)
   switch (action) {
     case 'project-kpcmain':
-      return 'http://localhost:9002/kpcmain'
+      return 'http://localhost:3000/kpcmain'
     default:
       throw new Error(`Unknown menu action for baseUrl: ${action}`)
   }

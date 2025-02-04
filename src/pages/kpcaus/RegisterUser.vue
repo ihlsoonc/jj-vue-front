@@ -120,7 +120,7 @@ import { ref } from 'vue'
 
 //프로젝트별 모듈
 import { APIs } from '../../components/kpcaus/APIs'
-import { validateNewPassword } from '../../components/kpcaus/validateNewPassword'
+// import { validateNewPassword } from '../../components/kpcaus/validateNewPassword'  //개발단계에서 사용하지 않음
 import { validateEmail } from '../../components/kpcaus//validateEmail'
 import { validateTelno } from '../../components/kpcaus/validateTelno'
 
@@ -222,12 +222,12 @@ const cancelSubmit = async () => {
 const handleUpdateSubmit = async () => {
   if (!validateInput()) return
 
-  // 비밀번호 검증
-  const passwordResult = validateNewPassword(userData.value.password)
-  if (!passwordResult.isValid) {
-    alert(passwordResult.message) // 검증 실패 메시지 출력
-    return
-  }
+  // 비밀번호 검증    : 개발단계에서 비밀번호 형식을 검증하지 않음
+  // const passwordResult = validateNewPassword(userData.value.password)
+  // if (!passwordResult.isValid) {
+  //   alert(passwordResult.message) // 검증 실패 메시지 출력
+  //   return
+  // }
 
   // 이메일 검증
   const emailResult = await validateEmail(userData.value.email, userData.value.telno)
@@ -240,6 +240,7 @@ const handleUpdateSubmit = async () => {
   const bodyData = new URLSearchParams({
     ...userData.value, // userData.value의 모든 값 포함
     role: userData.value.role.value, // role 값만 roleValue로 교체
+    userid: userData.value.telno, //사용자 id도 telno로 저장장
   }).toString()
 
   // REGISTER_USER API 호출
