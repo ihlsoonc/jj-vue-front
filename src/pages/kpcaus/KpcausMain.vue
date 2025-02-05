@@ -174,7 +174,7 @@ const handleGotoProject = async (action) => {
       const urlWithQuery = `${baseUrl}?id=${encodeURIComponent(userUUID)}` // 사용자 ID를 쿼리 스트링으로 추가한 URL 생성
       try {
         console.log(urlWithQuery)
-        // window.location.href = urlWithQuery
+        window.location.href = urlWithQuery
       } catch (error) {
         message.value = '화면이동에 오류가 발생하였습니다.'
         console.error('Error generating URL:', error.message)
