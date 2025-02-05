@@ -40,7 +40,7 @@
 
       <!-- 메시지 표시 섹션 -->
       <q-card-section v-if="message">
-        <q-banner type="warning">{{ message }}</q-banner>
+        <p class="text-sm" type="warning">{{ message }}</p>
       </q-card-section>
 
       <!-- 추가 액션 버튼 섹션 -->
@@ -74,7 +74,7 @@ import { ref, onMounted, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
 
 // kpc 프로젝트 공통 모듈
-import { APIs } from '../../components/kpcaus/APIs'
+import { APIs } from '../../components/kpcaus/kpcausAPIs'
 
 // 공통 모듈
 import { customFetch } from '../../components/common/customFetch'
@@ -125,7 +125,7 @@ const handleLoginSubmit = async () => {
 
     const responseData = await response.json() // 응답 데이터 처리
     const roleInDB = responseData.role
-    console.log(`현재 사용자의 권한은: ${roleInDB}입니다.`)
+    console.log(`로그인한 사용자의 권한은: ${roleInDB}입니다.`)
 
     message.value = `${responseData.username}님은 로그인 상태입니다.`
 
@@ -164,13 +164,12 @@ const handleLoginSubmit = async () => {
   } catch (error) {
     // 에러 핸들링
     customFetchErrorHandler(error, message)
-
     clearSessionByContext(sessionContext)
     emitLoggedOut()
 
     $q.dialog({
       title: '로그인 실패',
-      message: '로그인 중 오류가 발생했습니다. 다시 시도하세요.',
+      message: message.value,
     }).onOk(() => {
       console.log('로그인 실패 확인')
     })

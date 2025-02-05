@@ -20,7 +20,9 @@
 
         <q-btn type="submit" label="조회" class="custom-btn bd-blue" />
       </q-form>
-      <q-banner v-if="message" type="info">{{ message }}</q-banner>
+      <q-card-section>
+        <p class="text-sm" v-if="message" type="info">{{ message }}</p>
+      </q-card-section>
       <br />
       <!-- 사용자 정보 수정 폼 -->
       <q-card v-if="updateMode && userData" class="q-mt-lg">
@@ -84,7 +86,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 // import { Dialog } from 'quasar'
 //프로젝트별 모듈
-import { APIs } from '../../components/kpcaus/APIs'
+import { APIs } from '../../components/kpcaus/kpcausAPIs'
 import { validateEmail } from '../../components/kpcaus/validateEmail'
 
 //공통 모듈

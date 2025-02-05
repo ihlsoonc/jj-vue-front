@@ -68,9 +68,9 @@
         <q-btn @click="changePassword" label="변경" class="custom-btn bd-blue" />&nbsp;&nbsp;
         <q-btn @click="cancelChange" label="작업 취소" class="custom-btn bd-blue" />
       </div>
-      <q-banner v-if="message">
+      <p v-if="message">
         {{ message }}
-      </q-banner>
+      </p>
     </q-card>
   </q-page>
 </template>
@@ -79,7 +79,7 @@ import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 //kpcaus 공통 모듈
-import { APIs } from '../../components/kpcaus/APIs'
+import { APIs } from '../../components/kpcaus/kpcausAPIs'
 
 //공통 모듈
 import { customFetch } from '../../components/common/customFetch'

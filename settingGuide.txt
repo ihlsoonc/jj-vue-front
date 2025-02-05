@@ -12,7 +12,7 @@
     spring.datasource.url=jdbc:mariadb://localhost:3306/BidsData
     
   - `application.yml`:
-    web-Port: 9000, 3000, 등등               # Quasar 프로젝트 포트, 필요하지 않으면 주석 처리 
+    web-Port: 9000, 3000, 등등               # Quasar 프로젝트 포트, 필요하지 않아도 dev로 개발하는 경우를 위하여 남겨두는 것이 좋음
 
       
   - 업무별 설정(정적리소스 폴더 및 filter, forward)
@@ -103,7 +103,7 @@ DROP TABLE IF EXISTS `kpc`.`venue_code`;
 -- kpc.access definition
 
 
-CREATE TABLE `access` (
+CREATE TABLE `kpc`.`access` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `userid` varchar(30) NOT NULL,
   `access` text NOT NULL,
@@ -123,12 +123,10 @@ CREATE TABLE `refresh` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `expiration` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1540 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- kpc.`user` definition
-
-CREATE TABLE `user` (
-  `userid` varchar(30) NOT NULL,
+CREATE TABLE kpc.user (
+  `userid` varchar(30) DEFAULT NULL,
   `password` varchar(100) NOT NULL,
   `username` varchar(30) NOT NULL,
   `email` varchar(45) DEFAULT NULL,
@@ -143,6 +141,7 @@ CREATE TABLE `user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `telno_UNIQUE` (`telno`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 
 -- route 테이블
 CREATE TABLE `kpc`.`route` (

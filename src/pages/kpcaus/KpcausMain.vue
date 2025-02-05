@@ -56,7 +56,7 @@
           <!-- 메뉴에서 선택한 뷰를 표시 -->
           <router-view @update-status="handleUpdateStatus" />
           <q-card-section v-if="message">
-            <q-banner type="warning">{{ message }}</q-banner>
+            <p class="text-sm" type="warning">{{ message }}</p>
           </q-card-section>
         </q-page-container>
       </template>
@@ -71,7 +71,7 @@ import { Dialog } from 'quasar'
 
 // 프로젝트별 공통 함수
 import KpcausTreeMenu from './KpcausTreeMenu.vue' // 사이드 메뉴 컴포넌트
-import { APIs } from '../../components/kpcaus/APIs'
+import { APIs } from '../../components/kpcaus/kpcausAPIs'
 
 // 전체 공통 모듈
 import '../../css/custom-common.scss'
@@ -100,6 +100,7 @@ const sessionContext = 'kpc'
 
 // 로컬 세션 데이터 (토큰, 사용자 정보, 최근 선택 사항 등 저장\)
 let localSessionData = ''
+
 let userUUID = ''
 
 // 상태 관리 - 메뉴 버튼 활성화 등
@@ -153,7 +154,9 @@ const getToken = async (userid) => {
       }),
     })
     const responseData = await response.json()
-    userUUID = responseData.userUUID
+
+    userUUID = responseData.user_uuid
+    console.log('response data ', responseData)
     return true
   } catch (error) {
     customFetchErrorHandler(error, message)
@@ -163,20 +166,22 @@ const getToken = async (userid) => {
 
 // 프로젝트 이동 전 토큰 정보를 서버에 저장
 const handleGotoProject = async (action) => {
+  console.log('================ 프로젝트 이동전 세션데이터', localSessionData)
   if (localSessionData.userid != null) {
     if (await getToken(localSessionData.userid)) {
       // gettoken() 수행 성공 처리
       const baseUrl = getBaseUrl(action)
       const urlWithQuery = `${baseUrl}?id=${encodeURIComponent(userUUID)}` // 사용자 ID를 쿼리 스트링으로 추가한 URL 생성
       try {
-        window.location.href = urlWithQuery
+        console.log(urlWithQuery)
+        // window.location.href = urlWithQuery
       } catch (error) {
         message.value = '화면이동에 오류가 발생하였습니다.'
         console.error('Error generating URL:', error.message)
       }
     } else {
       // gettoken() 수행 실패 처리
-      alert('현재 화면이동을 할 수 없습니다. 다시 시도해 주세요.')
+      alert('현재 화면이동을 할 수 없습니다. 토큰 획득에 오류가 발행했습니다. 다시 시도해 주세요.')
     }
   } else {
     console.log(
@@ -212,8 +217,7 @@ const handleLogout = async () => {
       }).toString(), // `qs.stringify`와 유사한 작업 수행
     })
   } catch (error) {
-    console.error('logout error:', error)
-    // customFetchErrorHandler(error, message) //refresh가 만료된 경우 error가 발생한다. (401) 혼돈을 줄 수 있어 오류메시지는 표시하지 않는다.
+    console.error('logout error:', error) //refresh가 만료된 경우 error가 발생한다. (401) 혼돈을 줄 수 있어 오류메시지는 표시하지 않는다.
   }
 
   clearSessionByContext(sessionContext)
@@ -252,6 +256,7 @@ onBeforeMount(() => {
 
 //sessionContext에 해당되는 세션데이터가 있는 경우 메뉴를 로그인 상태로 활성화, 세션 데이터가 없으면 홈화면 그대로.
 onMounted(async () => {
+  console.log('kpcmain mounted')
   localSessionData = getSessionData(sessionContext, [
     'authToken',
     'telno',

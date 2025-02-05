@@ -34,10 +34,9 @@
         </div>
       </q-card-section>
       <q-card-section>
-        <!-- 메시지 박스 -->
-        <q-banner v-if="message" class="q-mt-md" type="warning">
+        <p class="text-sm" type="warning">
           {{ message }}
-        </q-banner>
+        </p>
 
         <!-- 사용자 정보 입력 -->
         <div v-if="isValidTelno" class="q-mt-md">
@@ -119,7 +118,7 @@
 import { ref } from 'vue'
 
 //프로젝트별 모듈
-import { APIs } from '../../components/kpcaus/APIs'
+import { APIs } from '../../components/kpcaus/kpcausAPIs'
 // import { validateNewPassword } from '../../components/kpcaus/validateNewPassword'  //개발단계에서 사용하지 않음
 import { validateEmail } from '../../components/kpcaus//validateEmail'
 import { validateTelno } from '../../components/kpcaus/validateTelno'
