@@ -166,7 +166,13 @@ const getToken = async (userid) => {
 
 // 프로젝트 이동 전 토큰 정보를 서버에 저장
 const handleGotoProject = async (action) => {
-  console.log('================ 프로젝트 이동전 세션데이터', localSessionData)
+  localSessionData = getSessionData(sessionContext, [
+    'authToken',
+    'telno',
+    'username',
+    'refresh',
+    'userid',
+  ])
   if (localSessionData.userid != null) {
     if (await getToken(localSessionData.userid)) {
       // gettoken() 수행 성공 처리
