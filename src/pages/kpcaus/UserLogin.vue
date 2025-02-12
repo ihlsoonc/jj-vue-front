@@ -138,7 +138,7 @@ const handleLoginSubmit = async () => {
         telno: responseData.telno,
         role: responseData.role,
         username: responseData.username,
-        refresh: responseData.refresh,
+        refreshToken: responseData.refreshToken,
         userid: responseData.userid,
       })
 

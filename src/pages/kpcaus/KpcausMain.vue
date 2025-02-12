@@ -214,12 +214,8 @@ const handleLogout = async () => {
   try {
     await customFetch(APIs.LOGOUT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded', // 요청 데이터 형식 지정
-      },
       body: new URLSearchParams({
-        username: '', // Spring Security용 사용자 이름 (로그아웃에서는 null로 전달)
-        password: '', // Spring Security용 비밀번호 (로그아웃에서는 null로 전달)
+        refresh: localSessionData.refreshToken,
       }).toString(), // `qs.stringify`와 유사한 작업 수행
     })
   } catch (error) {
@@ -267,7 +263,7 @@ onMounted(async () => {
     'authToken',
     'telno',
     'username',
-    'refresh',
+    'refreshToken',
     'userid',
   ])
   // 토큰이 있는 경우 local session authToken이 valid한지 재확인...  (타 업무에서 로그아웃을 한 경우 등)
