@@ -177,7 +177,7 @@ const handleGotoProject = async (action) => {
     if (await getToken(localSessionData.userid)) {
       // gettoken() 수행 성공 처리
       const baseUrl = getBaseUrl(action)
-      const urlWithQuery = `${baseUrl}?id=${encodeURIComponent(userUUID)}` // 사용자 ID를 쿼리 스트링으로 추가한 URL 생성
+      const urlWithQuery = `${baseUrl}?authorization_code=${encodeURIComponent(userUUID)}` // 사용자 ID를 쿼리 스트링으로 추가한 URL 생성
       try {
         console.log(urlWithQuery)
         window.location.href = urlWithQuery
