@@ -65,6 +65,11 @@
           @click="handleNavigate('registerUser')"
         />
       </q-card-actions>
+
+      <q-card-actions align="around">
+        <!-- 비밀번호 찾기 버튼 -->
+        <q-btn label="JJ Auth server로 로그인" @click="handleOauthLogin()" class="custom-btn" />
+      </q-card-actions>
     </q-card>
   </q-page>
 </template>
@@ -73,8 +78,8 @@
 import { ref, onMounted, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
 
-// kpc 프로젝트 공통 모듈
-import { APIs } from '../../components/kpcaus/kpcausAPIs'
+// user 프로젝트 공통 모듈
+import { APIs } from '../../components/user/userAPIs'
 
 // 공통 모듈
 import { customFetch } from '../../components/common/customFetch'
@@ -102,10 +107,40 @@ const message = ref('')
 
 // 버튼 액션 핸들러
 const handleNavigate = (action, tab) => {
+  if (action == 'oauthlogin') {
+    handleOauthLogin()
+  }
   navigate(router, sessionContext, action, { tab })
 }
+const authCode = ''
+const handleOauthLogin = async () => {
+  const params = new URLSearchParams({
+    response_type: 'code',
+    client_id: 'chois',
+    scope: 'profile',
+    redirect_uri: 'http://localhost:9000/user/login',
+  })
+  const apiUrl = `${APIs.OAUTH_LOGIN}?${params.toString()}`
+  console.log(apiUrl)
 
-// 로그인 요청, , 권한이 있는 경우 header에서 토큰 추출하여 local에 저장
+  try {
+    const response = await customFetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded', // login, register는 urlencoded로 보냄
+      },
+      body: new URLSearchParams({
+        username: userData.value.query, // 사용자 이름 (현재는 전화번호 사용)
+        password: userData.value.password, // 비밀번호
+      }),
+    })
+    authCode.value = response.data.code
+    //url에 옴.
+  } catch (error) {
+    console.log('get code error ', error)
+  }
+}
+
 const handleLoginSubmit = async () => {
   if (!validateInput()) {
     return

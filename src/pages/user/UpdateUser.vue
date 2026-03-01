@@ -86,8 +86,8 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 // import { Dialog } from 'quasar'
 //프로젝트별 모듈
-import { APIs } from '../../components/kpcaus/kpcausAPIs'
-import { validateEmail } from '../../components/kpcaus/validateEmail'
+import { APIs } from '../../components/user/userAPIs'
+import { validateEmail } from '../../components/user/validateEmail'
 
 //공통 모듈
 import { customFetch } from '../../components/common/customFetch'

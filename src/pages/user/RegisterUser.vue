@@ -118,10 +118,10 @@
 import { ref } from 'vue'
 
 //프로젝트별 모듈
-import { APIs } from '../../components/kpcaus/kpcausAPIs'
-// import { validateNewPassword } from '../../components/kpcaus/validateNewPassword'  //개발단계에서 사용하지 않음
-import { validateEmail } from '../../components/kpcaus//validateEmail'
-import { validateTelno } from '../../components/kpcaus/validateTelno'
+import { APIs } from '../../components/user/userAPIs'
+// import { validateNewPassword } from '../../components/user/validateNewPassword'  //개발단계에서 사용하지 않음
+import { validateEmail } from '../../components/user//validateEmail'
+import { validateTelno } from '../../components/user/validateTelno'
 
 //공통모듈
 import { customFetch } from '../../components/common/customFetch'

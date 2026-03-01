@@ -10,9 +10,13 @@ const baseURL = 'http://localhost:9001'
 
 // API 경로 객체
 export const APIs = reactive({
+  OAUTH_REGISTER: `${baseURL}/register`, // 로그인
+  OAUTH_LOGIN: `${baseURL}/oauth2/authorize`, // 로그인
+  OAUTH_TOKEN: `${baseURL}/oauth2/token`, // 로그인
   LOGIN: `${baseURL}/login`, // 로그인
   LOGOUT: `${baseURL}/logout`, // 로그아웃
   REGISTER_USER: `${baseURL}/register`, // 사용자 등록
+  ME: `${baseURL}/api/user/view-user`, // ✅ 내 정보 조회(추가)
 
   SEND_ONE_SMS: `${baseURL}/api/sendsms/send-auth-code`, // 전화로 인증번호 전송
   VERIFY_CODE: `${baseURL}/api/sendsms/verify-code`, // 인증번호 검증

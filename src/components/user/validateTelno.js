@@ -1,5 +1,5 @@
 import { customFetch } from '../common/customFetch'
-import { APIs } from './kpcausAPIs'
+import { APIs } from './userAPIs'
 
 // 전화번호 중복 확인 및 유효성 검사를 수행하는 함수
 export const validateTelno = async (telno) => {

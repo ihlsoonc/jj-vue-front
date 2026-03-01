@@ -47,12 +47,13 @@ const menuTree = ref([
   {
     id: 'menuNavigation',
     label: '메뉴 이동',
-    children: [{ id: 'project-kpcmain', label: '업무 시스템 홈', disabled: !props.isLoggedIn }],
+    children: [{ id: 'project-bizmain', label: '업무 시스템 홈', disabled: !props.isLoggedIn }],
   },
   {
     id: 'userManagement',
     label: '사용자 관리',
     children: [
+      { id: 'viewUser', label: '내 정보 조회', disabled: !props.isLoggedIn },
       { id: 'updateUser', label: '사용자 정보 수정', disabled: !props.isLoggedIn },
       { id: 'changePassword', label: '비밀번호 변경 및 재설정', disabled: !props.isLoggedIn },
       { id: 'registerUser', label: '사용자 등록', disabled: false },

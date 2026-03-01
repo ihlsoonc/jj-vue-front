@@ -5,7 +5,7 @@
         <!-- 햄버거 버튼: 사이드 메뉴 토글 -->
         <q-btn flat round dense icon="menu" @click="toggleDrawer" />
         <q-toolbar-title>
-          KPC 시스템 로그인
+          JJ 시스템 로그인
           <!-- 로그인된 경우 사용자 이름 표시 -->
           <span
             v-if="username && username.trim() !== ''"
@@ -47,7 +47,7 @@
       <!-- 트리메뉴 컴포넌트 -->
       <template #before>
         <div class="full-height-tree" v-show="showTreeMenu">
-          <KpcausTreeMenu :isLoggedIn="isLoggedIn" @link-action="handleNavigate" />
+          <UserTreeMenu :isLoggedIn="isLoggedIn" @link-action="handleNavigate" />
         </div>
       </template>
       <template #after>
@@ -70,8 +70,8 @@ import { useRouter } from 'vue-router'
 import { Dialog } from 'quasar'
 
 // 프로젝트별 공통 함수
-import KpcausTreeMenu from './KpcausTreeMenu.vue' // 사이드 메뉴 컴포넌트
-import { APIs } from '../../components/kpcaus/kpcausAPIs'
+import UserTreeMenu from './UserTreeMenu.vue' // 사이드 메뉴 컴포넌트
+import { APIs } from '../../components/user/userAPIs'
 
 // 전체 공통 모듈
 import '../../css/custom-common.scss'
@@ -96,7 +96,7 @@ const splitterPosition = ref(18) // 초기 수직 분할 위치 (%)
 const gotoProjectNodeidPrefix = 'project-' // parentRouteName가 아닌 프로젝트 이동 ID 목록
 
 // sessionContext: 경로 및 로컬 스토리지 접두사에 사용(현재는 routes경로에는 사용되고 있지 않음.)
-const sessionContext = 'kpc'
+const sessionContext = 'jj'
 
 // 로컬 세션 데이터 (토큰, 사용자 정보, 최근 선택 사항 등 저장\)
 let localSessionData = ''
@@ -140,7 +140,6 @@ const handleNavigate = async (action) => {
   } else {
     message.value = ''
     navigate(router, sessionContext, action)
-    // addRouteAndNavigate(router, 'kpcaus', action)
   }
 }
 
@@ -200,10 +199,9 @@ const handleGotoProject = async (action) => {
 
 // action에 따라 baseUrl 설정
 const getBaseUrl = (action) => {
-  // alert(process.env.KPC_SPI_FRONT_URL)
   switch (action) {
-    case 'project-kpcmain':
-      return 'http://localhost:3000/kpcmain'
+    case 'project-bizmain':
+      return 'http://localhost:3000/bizmain'
     default:
       throw new Error(`Unknown menu action for baseUrl: ${action}`)
   }
@@ -258,7 +256,6 @@ onBeforeMount(() => {
 
 //sessionContext에 해당되는 세션데이터가 있는 경우 메뉴를 로그인 상태로 활성화, 세션 데이터가 없으면 홈화면 그대로.
 onMounted(async () => {
-  console.log('kpcmain mounted')
   localSessionData = getSessionData(sessionContext, [
     'authToken',
     'telno',

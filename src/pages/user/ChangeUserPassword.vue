@@ -78,8 +78,8 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-//kpcaus 공통 모듈
-import { APIs } from '../../components/kpcaus/kpcausAPIs'
+//user 공통 모듈
+import { APIs } from '../../components/user/userAPIs'
 
 //공통 모듈
 import { customFetch } from '../../components/common/customFetch'
